@@ -1,0 +1,22 @@
+check,status,detail
+gitignore_data_raw,pass,data/raw/ is ignored
+no_microdata_staged,pass,no microdata staged
+no_raw_tracked,pass,no data/raw files tracked
+cpi_zip,pass,18100004-eng.zip opens and contains 18100004.csv
+weights_zip,pass,18100007-eng.zip opens and contains 18100007.csv
+chronology,pass,chronology page names the basket years in the index window
+table_11100222,pass,11100222-eng.zip opens and contains 11100222.csv
+table_11100223,pass,11100223-eng.zip opens and contains 11100223.csv
+table_11100225,pass,11100225-eng.zip opens and contains 11100225.csv
+table_11100227,pass,11100227-eng.zip opens and contains 11100227.csv
+table_11100125,pass,11100125-eng.zip opens and contains 11100125.csv
+shs_zip_2017,pass,source.zip opens and contains .txt
+shs_docs_2017,pass,"codebook, user guide, and hierarchy present"
+shs_zip_2019,pass,source.zip opens and contains .txt
+shs_docs_2019,pass,"codebook, user guide, and hierarchy present"
+shs_zip_2021,pass,source.zip opens and contains .txt
+shs_docs_2021,pass,"codebook, user guide, and hierarchy present"
+shs_zip_2023,pass,source.zip opens and contains .txt
+shs_docs_2023,pass,"codebook, user guide, and hierarchy present"
+manifest,pass,downloads.csv written
+cpi_eight_component_labels,pass,current eight-component labels present

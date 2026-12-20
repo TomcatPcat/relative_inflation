@@ -1,0 +1,311 @@
+geo,category,first_month,last_month,n_months,missing_months
+Canada,alcohol,2015-01,2026-11,143,0
+Canada,alcohol_tobacco,2015-01,2026-11,143,0
+Canada,all_items,2015-01,2026-11,143,0
+Canada,child_care,2015-01,2026-11,143,0
+Canada,clothing,2015-01,2026-11,143,0
+Canada,communications,2015-01,2026-11,143,0
+Canada,education,2015-01,2026-11,143,0
+Canada,financial_services,2015-01,2026-11,143,0
+Canada,food,2015-01,2026-11,143,0
+Canada,food_restaurants,2015-01,2026-11,143,0
+Canada,food_stores,2015-01,2026-11,143,0
+Canada,furnishings,2015-01,2026-11,143,0
+Canada,health_care,2015-01,2026-11,143,0
+Canada,health_personal,2015-01,2026-11,143,0
+Canada,household,2015-01,2026-11,143,0
+Canada,household_operations,2015-01,2026-11,143,0
+Canada,other_household_services,2015-01,2026-11,143,0
+Canada,owned,2015-01,2026-11,143,0
+Canada,personal_care,2015-01,2026-11,143,0
+Canada,private_transport,2015-01,2026-11,143,0
+Canada,public_transport,2015-01,2026-11,143,0
+Canada,reading,2015-01,2026-11,143,0
+Canada,recreation,2015-01,2026-11,143,0
+Canada,recreation_education,2015-01,2026-11,143,0
+Canada,rent,2015-01,2026-11,143,0
+Canada,services,2015-01,2026-11,143,0
+Canada,shelter,2015-01,2026-11,143,0
+Canada,tobacco,2015-01,2026-11,143,0
+Canada,transportation,2015-01,2026-11,143,0
+Canada,water_fuel,2015-01,2026-11,143,0
+Alberta,alcohol,2015-01,2026-11,143,0
+Alberta,alcohol_tobacco,2015-01,2026-11,143,0
+Alberta,all_items,2015-01,2026-11,143,0
+Alberta,clothing,2015-01,2026-11,143,0
+Alberta,communications,2015-01,2026-11,143,0
+Alberta,education,2015-01,2026-11,143,0
+Alberta,financial_services,2015-01,2026-11,143,0
+Alberta,food,2015-01,2026-11,143,0
+Alberta,food_restaurants,2015-01,2026-11,143,0
+Alberta,food_stores,2015-01,2026-11,143,0
+Alberta,furnishings,2015-01,2026-11,143,0
+Alberta,health_care,2015-01,2026-11,143,0
+Alberta,health_personal,2015-01,2026-11,143,0
+Alberta,household,2015-01,2026-11,143,0
+Alberta,household_operations,2015-01,2026-11,143,0
+Alberta,owned,2015-01,2026-11,143,0
+Alberta,personal_care,2015-01,2026-11,143,0
+Alberta,private_transport,2015-01,2026-11,143,0
+Alberta,public_transport,2015-01,2026-11,143,0
+Alberta,reading,2015-01,2026-11,143,0
+Alberta,recreation,2015-01,2026-11,143,0
+Alberta,recreation_education,2015-01,2026-11,143,0
+Alberta,rent,2015-01,2026-11,143,0
+Alberta,services,2015-01,2026-11,143,0
+Alberta,shelter,2015-01,2026-11,143,0
+Alberta,tobacco,2015-01,2026-11,143,0
+Alberta,transportation,2015-01,2026-11,143,0
+Alberta,water_fuel,2015-01,2026-11,143,0
+British Columbia,alcohol,2015-01,2026-11,143,0
+British Columbia,alcohol_tobacco,2015-01,2026-11,143,0
+British Columbia,all_items,2015-01,2026-11,143,0
+British Columbia,clothing,2015-01,2026-11,143,0
+British Columbia,communications,2015-01,2026-11,143,0
+British Columbia,education,2015-01,2026-11,143,0
+British Columbia,financial_services,2015-01,2026-11,143,0
+British Columbia,food,2015-01,2026-11,143,0
+British Columbia,food_restaurants,2015-01,2026-11,143,0
+British Columbia,food_stores,2015-01,2026-11,143,0
+British Columbia,furnishings,2015-01,2026-11,143,0
+British Columbia,health_care,2015-01,2026-11,143,0
+British Columbia,health_personal,2015-01,2026-11,143,0
+British Columbia,household,2015-01,2026-11,143,0
+British Columbia,household_operations,2015-01,2026-11,143,0
+British Columbia,owned,2015-01,2026-11,143,0
+British Columbia,personal_care,2015-01,2026-11,143,0
+British Columbia,private_transport,2015-01,2026-11,143,0
+British Columbia,public_transport,2015-01,2026-11,143,0
+British Columbia,reading,2015-01,2026-11,143,0
+British Columbia,recreation,2015-01,2026-11,143,0
+British Columbia,recreation_education,2015-01,2026-11,143,0
+British Columbia,rent,2015-01,2026-11,143,0
+British Columbia,services,2015-01,2026-11,143,0
+British Columbia,shelter,2015-01,2026-11,143,0
+British Columbia,tobacco,2015-01,2026-11,143,0
+British Columbia,transportation,2015-01,2026-11,143,0
+British Columbia,water_fuel,2015-01,2026-11,143,0
+Manitoba,alcohol,2015-01,2026-11,143,0
+Manitoba,alcohol_tobacco,2015-01,2026-11,143,0
+Manitoba,all_items,2015-01,2026-11,143,0
+Manitoba,clothing,2015-01,2026-11,143,0
+Manitoba,communications,2015-01,2026-11,143,0
+Manitoba,education,2015-01,2026-11,143,0
+Manitoba,financial_services,2015-01,2026-11,143,0
+Manitoba,food,2015-01,2026-11,143,0
+Manitoba,food_restaurants,2015-01,2026-11,143,0
+Manitoba,food_stores,2015-01,2026-11,143,0
+Manitoba,furnishings,2015-01,2026-11,143,0
+Manitoba,health_care,2015-01,2026-11,143,0
+Manitoba,health_personal,2015-01,2026-11,143,0
+Manitoba,household,2015-01,2026-11,143,0
+Manitoba,household_operations,2015-01,2026-11,143,0
+Manitoba,owned,2015-01,2026-11,143,0
+Manitoba,personal_care,2015-01,2026-11,143,0
+Manitoba,private_transport,2015-01,2026-11,143,0
+Manitoba,public_transport,2015-01,2026-11,143,0
+Manitoba,reading,2015-01,2026-11,143,0
+Manitoba,recreation,2015-01,2026-11,143,0
+Manitoba,recreation_education,2015-01,2026-11,143,0
+Manitoba,rent,2015-01,2026-11,143,0
+Manitoba,services,2015-01,2026-11,143,0
+Manitoba,shelter,2015-01,2026-11,143,0
+Manitoba,tobacco,2015-01,2026-11,143,0
+Manitoba,transportation,2015-01,2026-11,143,0
+Manitoba,water_fuel,2015-01,2026-11,143,0
+New Brunswick,alcohol,2015-01,2026-11,143,0
+New Brunswick,alcohol_tobacco,2015-01,2026-11,143,0
+New Brunswick,all_items,2015-01,2026-11,143,0
+New Brunswick,clothing,2015-01,2026-11,143,0
+New Brunswick,communications,2015-01,2026-11,143,0
+New Brunswick,education,2015-01,2026-11,143,0
+New Brunswick,financial_services,2015-01,2026-11,143,0
+New Brunswick,food,2015-01,2026-11,143,0
+New Brunswick,food_restaurants,2015-01,2026-11,143,0
+New Brunswick,food_stores,2015-01,2026-11,143,0
+New Brunswick,furnishings,2015-01,2026-11,143,0
+New Brunswick,health_care,2015-01,2026-11,143,0
+New Brunswick,health_personal,2015-01,2026-11,143,0
+New Brunswick,household,2015-01,2026-11,143,0
+New Brunswick,household_operations,2015-01,2026-11,143,0
+New Brunswick,owned,2015-01,2026-11,143,0
+New Brunswick,personal_care,2015-01,2026-11,143,0
+New Brunswick,private_transport,2015-01,2026-11,143,0
+New Brunswick,public_transport,2015-01,2026-11,143,0
+New Brunswick,reading,2015-01,2026-11,143,0
+New Brunswick,recreation,2015-01,2026-11,143,0
+New Brunswick,recreation_education,2015-01,2026-11,143,0
+New Brunswick,rent,2015-01,2026-11,143,0
+New Brunswick,services,2015-01,2026-11,143,0
+New Brunswick,shelter,2015-01,2026-11,143,0
+New Brunswick,tobacco,2015-01,2026-11,143,0
+New Brunswick,transportation,2015-01,2026-11,143,0
+New Brunswick,water_fuel,2015-01,2026-11,143,0
+Newfoundland and Labrador,alcohol,2015-01,2026-11,143,0
+Newfoundland and Labrador,alcohol_tobacco,2015-01,2026-11,143,0
+Newfoundland and Labrador,all_items,2015-01,2026-11,143,0
+Newfoundland and Labrador,clothing,2015-01,2026-11,143,0
+Newfoundland and Labrador,communications,2015-01,2026-11,143,0
+Newfoundland and Labrador,education,2015-01,2026-11,143,0
+Newfoundland and Labrador,financial_services,2015-01,2026-11,143,0
+Newfoundland and Labrador,food,2015-01,2026-11,143,0
+Newfoundland and Labrador,food_restaurants,2015-01,2026-11,143,0
+Newfoundland and Labrador,food_stores,2015-01,2026-11,143,0
+Newfoundland and Labrador,furnishings,2015-01,2026-11,143,0
+Newfoundland and Labrador,health_care,2015-01,2026-11,143,0
+Newfoundland and Labrador,health_personal,2015-01,2026-11,143,0
+Newfoundland and Labrador,household,2015-01,2026-11,143,0
+Newfoundland and Labrador,household_operations,2015-01,2026-11,143,0
+Newfoundland and Labrador,owned,2015-01,2026-11,143,0
+Newfoundland and Labrador,personal_care,2015-01,2026-11,143,0
+Newfoundland and Labrador,private_transport,2015-01,2026-11,143,0
+Newfoundland and Labrador,public_transport,2015-01,2026-11,143,0
+Newfoundland and Labrador,reading,2015-01,2026-11,143,0
+Newfoundland and Labrador,recreation,2015-01,2026-11,143,0
+Newfoundland and Labrador,recreation_education,2015-01,2026-11,143,0
+Newfoundland and Labrador,rent,2015-01,2026-11,143,0
+Newfoundland and Labrador,services,2015-01,2026-11,143,0
+Newfoundland and Labrador,shelter,2015-01,2026-11,143,0
+Newfoundland and Labrador,tobacco,2015-01,2026-11,143,0
+Newfoundland and Labrador,transportation,2015-01,2026-11,143,0
+Newfoundland and Labrador,water_fuel,2015-01,2026-11,143,0
+Nova Scotia,alcohol,2015-01,2026-11,143,0
+Nova Scotia,alcohol_tobacco,2015-01,2026-11,143,0
+Nova Scotia,all_items,2015-01,2026-11,143,0
+Nova Scotia,clothing,2015-01,2026-11,143,0
+Nova Scotia,communications,2015-01,2026-11,143,0
+Nova Scotia,education,2015-01,2026-11,143,0
+Nova Scotia,financial_services,2015-01,2026-11,143,0
+Nova Scotia,food,2015-01,2026-11,143,0
+Nova Scotia,food_restaurants,2015-01,2026-11,143,0
+Nova Scotia,food_stores,2015-01,2026-11,143,0
+Nova Scotia,furnishings,2015-01,2026-11,143,0
+Nova Scotia,health_care,2015-01,2026-11,143,0
+Nova Scotia,health_personal,2015-01,2026-11,143,0
+Nova Scotia,household,2015-01,2026-11,143,0
+Nova Scotia,household_operations,2015-01,2026-11,143,0
+Nova Scotia,owned,2015-01,2026-11,143,0
+Nova Scotia,personal_care,2015-01,2026-11,143,0
+Nova Scotia,private_transport,2015-01,2026-11,143,0
+Nova Scotia,public_transport,2015-01,2026-11,143,0
+Nova Scotia,reading,2015-01,2026-11,143,0
+Nova Scotia,recreation,2015-01,2026-11,143,0
+Nova Scotia,recreation_education,2015-01,2026-11,143,0
+Nova Scotia,rent,2015-01,2026-11,143,0
+Nova Scotia,services,2015-01,2026-11,143,0
+Nova Scotia,shelter,2015-01,2026-11,143,0
+Nova Scotia,tobacco,2015-01,2026-11,143,0
+Nova Scotia,transportation,2015-01,2026-11,143,0
+Nova Scotia,water_fuel,2015-01,2026-11,143,0
+Ontario,alcohol,2015-01,2026-11,143,0
+Ontario,alcohol_tobacco,2015-01,2026-11,143,0
+Ontario,all_items,2015-01,2026-11,143,0
+Ontario,clothing,2015-01,2026-11,143,0
+Ontario,communications,2015-01,2026-11,143,0
+Ontario,education,2015-01,2026-11,143,0
+Ontario,financial_services,2015-01,2026-11,143,0
+Ontario,food,2015-01,2026-11,143,0
+Ontario,food_restaurants,2015-01,2026-11,143,0
+Ontario,food_stores,2015-01,2026-11,143,0
+Ontario,furnishings,2015-01,2026-11,143,0
+Ontario,health_care,2015-01,2026-11,143,0
+Ontario,health_personal,2015-01,2026-11,143,0
+Ontario,household,2015-01,2026-11,143,0
+Ontario,household_operations,2015-01,2026-11,143,0
+Ontario,owned,2015-01,2026-11,143,0
+Ontario,personal_care,2015-01,2026-11,143,0
+Ontario,private_transport,2015-01,2026-11,143,0
+Ontario,public_transport,2015-01,2026-11,143,0
+Ontario,reading,2015-01,2026-11,143,0
+Ontario,recreation,2015-01,2026-11,143,0
+Ontario,recreation_education,2015-01,2026-11,143,0
+Ontario,rent,2015-01,2026-11,143,0
+Ontario,services,2015-01,2026-11,143,0
+Ontario,shelter,2015-01,2026-11,143,0
+Ontario,tobacco,2015-01,2026-11,143,0
+Ontario,transportation,2015-01,2026-11,143,0
+Ontario,water_fuel,2015-01,2026-11,143,0
+Prince Edward Island,alcohol,2015-01,2026-11,143,0
+Prince Edward Island,alcohol_tobacco,2015-01,2026-11,143,0
+Prince Edward Island,all_items,2015-01,2026-11,143,0
+Prince Edward Island,clothing,2015-01,2026-11,143,0
+Prince Edward Island,communications,2015-01,2026-11,143,0
+Prince Edward Island,education,2015-01,2026-11,143,0
+Prince Edward Island,financial_services,2015-01,2026-11,143,0
+Prince Edward Island,food,2015-01,2026-11,143,0
+Prince Edward Island,food_restaurants,2015-01,2026-11,143,0
+Prince Edward Island,food_stores,2015-01,2026-11,143,0
+Prince Edward Island,furnishings,2015-01,2026-11,143,0
+Prince Edward Island,health_care,2015-01,2026-11,143,0
+Prince Edward Island,health_personal,2015-01,2026-11,143,0
+Prince Edward Island,household,2015-01,2026-11,143,0
+Prince Edward Island,household_operations,2015-01,2026-11,143,0
+Prince Edward Island,owned,2015-01,2026-11,143,0
+Prince Edward Island,personal_care,2015-01,2026-11,143,0
+Prince Edward Island,private_transport,2015-01,2026-11,143,0
+Prince Edward Island,public_transport,2015-01,2026-11,143,0
+Prince Edward Island,reading,2015-01,2026-11,143,0
+Prince Edward Island,recreation,2015-01,2026-11,143,0
+Prince Edward Island,recreation_education,2015-01,2026-11,143,0
+Prince Edward Island,rent,2015-01,2026-11,143,0
+Prince Edward Island,services,2015-01,2026-11,143,0
+Prince Edward Island,shelter,2015-01,2026-11,143,0
+Prince Edward Island,tobacco,2015-01,2026-11,143,0
+Prince Edward Island,transportation,2015-01,2026-11,143,0
+Prince Edward Island,water_fuel,2015-01,2026-11,143,0
+Quebec,alcohol,2015-01,2026-11,143,0
+Quebec,alcohol_tobacco,2015-01,2026-11,143,0
+Quebec,all_items,2015-01,2026-11,143,0
+Quebec,clothing,2015-01,2026-11,143,0
+Quebec,communications,2015-01,2026-11,143,0
+Quebec,education,2015-01,2026-11,143,0
+Quebec,financial_services,2015-01,2026-11,143,0
+Quebec,food,2015-01,2026-11,143,0
+Quebec,food_restaurants,2015-01,2026-11,143,0
+Quebec,food_stores,2015-01,2026-11,143,0
+Quebec,furnishings,2015-01,2026-11,143,0
+Quebec,health_care,2015-01,2026-11,143,0
+Quebec,health_personal,2015-01,2026-11,143,0
+Quebec,household,2015-01,2026-11,143,0
+Quebec,household_operations,2015-01,2026-11,143,0
+Quebec,owned,2015-01,2026-11,143,0
+Quebec,personal_care,2015-01,2026-11,143,0
+Quebec,private_transport,2015-01,2026-11,143,0
+Quebec,public_transport,2015-01,2026-11,143,0
+Quebec,reading,2015-01,2026-11,143,0
+Quebec,recreation,2015-01,2026-11,143,0
+Quebec,recreation_education,2015-01,2026-11,143,0
+Quebec,rent,2015-01,2026-11,143,0
+Quebec,services,2015-01,2026-11,143,0
+Quebec,shelter,2015-01,2026-11,143,0
+Quebec,tobacco,2015-01,2026-11,143,0
+Quebec,transportation,2015-01,2026-11,143,0
+Quebec,water_fuel,2015-01,2026-11,143,0
+Saskatchewan,alcohol,2015-01,2026-11,143,0
+Saskatchewan,alcohol_tobacco,2015-01,2026-11,143,0
+Saskatchewan,all_items,2015-01,2026-11,143,0
+Saskatchewan,clothing,2015-01,2026-11,143,0
+Saskatchewan,communications,2015-01,2026-11,143,0
+Saskatchewan,education,2015-01,2026-11,143,0
+Saskatchewan,financial_services,2015-01,2026-11,143,0
+Saskatchewan,food,2015-01,2026-11,143,0
+Saskatchewan,food_restaurants,2015-01,2026-11,143,0
+Saskatchewan,food_stores,2015-01,2026-11,143,0
+Saskatchewan,furnishings,2015-01,2026-11,143,0
+Saskatchewan,health_care,2015-01,2026-11,143,0
+Saskatchewan,health_personal,2015-01,2026-11,143,0
+Saskatchewan,household,2015-01,2026-11,143,0
+Saskatchewan,household_operations,2015-01,2026-11,143,0
+Saskatchewan,owned,2015-01,2026-11,143,0
+Saskatchewan,personal_care,2015-01,2026-11,143,0
+Saskatchewan,private_transport,2015-01,2026-11,143,0
+Saskatchewan,public_transport,2015-01,2026-11,143,0
+Saskatchewan,reading,2015-01,2026-11,143,0
+Saskatchewan,recreation,2015-01,2026-11,143,0
+Saskatchewan,recreation_education,2015-01,2026-11,143,0
+Saskatchewan,rent,2015-01,2026-11,143,0
+Saskatchewan,services,2015-01,2026-11,143,0
+Saskatchewan,shelter,2015-01,2026-11,143,0
+Saskatchewan,tobacco,2015-01,2026-11,143,0
+Saskatchewan,transportation,2015-01,2026-11,143,0
+Saskatchewan,water_fuel,2015-01,2026-11,143,0
