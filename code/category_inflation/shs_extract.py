@@ -137,7 +137,10 @@ _RENAME_2019: dict[str, str] = {
 
 
 def _edm_root() -> Path:
-    return Path(r"C:\Users\thoma\Dropbox\dataSHS\3508_SHS_EDM")
+    raise RuntimeError(
+        "SHS loaders read data/raw/shs/{year}/ in the repository. "
+        "Download the official packages with category_inflation.acquire."
+    )
 
 
 def _read_fwf(path: Path, cols: tuple[tuple[str, int, int], ...]) -> pd.DataFrame:
@@ -261,47 +264,34 @@ def _finalize(raw: pd.DataFrame, year: int) -> pd.DataFrame:
 
 
 def load_shs_2023(root: Path | None = None) -> pd.DataFrame:
-    root = Path(root) if root is not None else shs_root() / "RY2023"
-    path = root / "Data" / "TXT" / "PUMF_SHS_2023.txt"
-    if not path.is_file():
-        raise FileNotFoundError(path)
-    return _finalize(_read_fwf(path, _COLS_2023), 2023)
+    from .shs_pumf import load_shs_wave
+
+    return load_shs_wave(2023)
 
 
 def load_shs_2019(edm: Path | None = None) -> pd.DataFrame:
-    edm = Path(edm) if edm is not None else _edm_root()
-    path = edm / "2019" / "shs_2019.csv"
-    if not path.is_file():
-        raise FileNotFoundError(path)
-    raw = pd.read_csv(path, usecols=list(_RENAME_2019), low_memory=False)
-    raw = raw.rename(columns=_RENAME_2019)
-    for col in raw.columns:
-        if col != "caseid":
-            raw[col] = raw[col].astype(str)
-    return _finalize(raw, 2019)
+    from .shs_pumf import load_shs_wave
+
+    return load_shs_wave(2019)
 
 
 def load_shs_2017(edm: Path | None = None) -> pd.DataFrame:
-    edm = Path(edm) if edm is not None else _edm_root()
-    zip_path = edm / "2017" / "data" / "RAW.zip"
-    member = "RAW/pumf_shs2017_diary_flatfile.txt"
-    if not zip_path.is_file():
-        raise FileNotFoundError(zip_path)
-    with zipfile.ZipFile(zip_path) as zf, zf.open(member) as fh:
-        payload = fh.read()
-    with tempfile.NamedTemporaryFile(suffix=".txt", delete=False) as tmp:
-        tmp.write(payload)
-        tmp_path = Path(tmp.name)
-    try:
-        raw = _read_fwf(tmp_path, _COLS_2017)
-    finally:
-        tmp_path.unlink(missing_ok=True)
-    return _finalize(raw, 2017)
+    from .shs_pumf import load_shs_wave
+
+    return load_shs_wave(2017)
+
+
+def load_shs_2021() -> pd.DataFrame:
+    from .shs_pumf import load_shs_wave
+
+    return load_shs_wave(2021)
 
 
 def load_shs_categories() -> pd.DataFrame:
-    frames = [load_shs_2017(), load_shs_2019(), load_shs_2023()]
-    return pd.concat(frames, ignore_index=True)
+    from .shs_pumf import attach_groups, load_shs_wave
+
+    frames = [load_shs_wave(year) for year in (2017, 2019, 2023)]
+    return attach_groups(pd.concat(frames, ignore_index=True))
 
 
 def _wshare(numer: pd.Series, denom: pd.Series, weight: pd.Series) -> float:

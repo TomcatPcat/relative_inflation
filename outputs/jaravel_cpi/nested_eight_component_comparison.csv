@@ -1,0 +1,2 @@
+n,max_abs_index_diff,mae_index,max_abs_inflation_diff,mae_inflation,note
+3250,9.033016112880432e-09,6.756093372272377e-10,1.0119594051616332e-10,2.078951540832682e-12,"Comparison uses the eight-component basket, waves 2017, 2019 and 2023, and the interpolation path. A difference is recorded and does not stop publication."

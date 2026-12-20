@@ -3,6 +3,10 @@ RY2023/
 cache/
 *.parquet
 
+# Project downloads: CPI zips, SHS public-use packages, published tables
+data/raw/
+data/interim/
+
 # CPI source file; the annual series is rebuilt from it
 outputs/category_inflation/raw/
 

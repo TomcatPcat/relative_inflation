@@ -9,19 +9,16 @@ from pathlib import Path
 import pandas as pd
 
 from .baskets import CPI_PRODUCTS
+from .paths import CPI_ZIP_URL, USER_AGENT, cpi_raw_dir, repo_root
 
-CPI_URL = "https://www150.statcan.gc.ca/n1/tbl/csv/18100004-eng.zip"
-USER_AGENT = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
-)
+CPI_URL = CPI_ZIP_URL
 
 # 2015 is retained so the 2016 year-over-year rate has a prior annual index.
 FIRST_YEAR = 2015
 
 
 def shs_root() -> Path:
-    return Path(__file__).resolve().parents[2]
+    return repo_root()
 
 
 def output_dir() -> Path:
@@ -31,7 +28,7 @@ def output_dir() -> Path:
 
 
 def raw_dir() -> Path:
-    path = output_dir() / "raw"
+    path = cpi_raw_dir()
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -53,6 +50,10 @@ def download_cpi_zip(path: Path | None = None, *, force: bool = False) -> Path:
             if not chunk:
                 break
             fh.write(chunk)
+    head = path.read_bytes()[:200].lstrip().lower()
+    if head.startswith(b"<!doctype") or head.startswith(b"<html") or path.read_bytes()[:2] != b"PK":
+        path.unlink(missing_ok=True)
+        raise ValueError(f"CPI download is HTML or not a zip: {path}")
     return path
 
 
@@ -149,4 +150,77 @@ def build_cpi(path: Path | None = None) -> pd.DataFrame:
         output_dir() / "cpi_category_monthly.csv", index=False
     )
     annualize_cpi(monthly).to_csv(output_dir() / "cpi_category_annual.csv", index=False)
+    return wide
+
+
+def load_cpi_table(path: Path | None = None) -> pd.DataFrame:
+    path = download_cpi_zip(path)
+    with zipfile.ZipFile(path) as zf:
+        with zf.open("18100004.csv") as fh:
+            raw = pd.read_csv(
+                fh,
+                usecols=[
+                    "REF_DATE",
+                    "GEO",
+                    "Products and product groups",
+                    "UOM",
+                    "VALUE",
+                    "TERMINATED",
+                ],
+                low_memory=False,
+            )
+    raw["date"] = pd.to_datetime(raw["REF_DATE"] + "-01")
+    raw["value"] = pd.to_numeric(raw["VALUE"], errors="coerce")
+    raw["terminated"] = raw["TERMINATED"].astype(str).str.lower().eq("t")
+    return raw
+
+
+def load_cpi_panel(
+    series: dict[str, dict[str, str]],
+    *,
+    geos: list[str],
+    first_year: int = FIRST_YEAR,
+    path: Path | None = None,
+) -> pd.DataFrame:
+    """Month x series index levels for the requested geographies.
+
+    Each series keeps its published unit. Financial services stays on 200212=100
+    and is rebased later inside the Lowe index.
+    """
+    raw = load_cpi_table(path)
+    frames = []
+    for geo in geos:
+        for key, spec in series.items():
+            keep = (
+                (raw["GEO"] == geo)
+                & (raw["Products and product groups"] == spec["label"])
+                & (raw["UOM"] == spec["uom"])
+                & (raw["date"].dt.year >= int(first_year))
+            )
+            piece = raw.loc[keep, ["date", "value", "terminated"]].copy()
+            if piece.empty:
+                raise KeyError(f"CPI series missing: {spec['label']} / {spec['uom']} / {geo}")
+            if bool(piece["terminated"].any()):
+                raise ValueError(f"CPI series is terminated: {spec['label']} / {geo}")
+            if piece["value"].isna().any():
+                raise ValueError(f"CPI series has a gap: {spec['label']} / {geo}")
+            piece = piece.sort_values("date")
+            expected = pd.period_range(piece["date"].min(), piece["date"].max(), freq="M")
+            got = pd.DatetimeIndex(piece["date"]).to_period("M")
+            if not got.equals(expected):
+                raise ValueError(f"CPI series months are not consecutive: {spec['label']} / {geo}")
+            frames.append(
+                piece.assign(geo=geo, category=key)[["date", "geo", "category", "value"]]
+            )
+    return pd.concat(frames, ignore_index=True)
+
+
+def cpi_panel_wide(panel: pd.DataFrame, geo: str) -> pd.DataFrame:
+    sub = panel.loc[panel["geo"] == geo]
+    wide = sub.pivot(index="date", columns="category", values="value").sort_index()
+    wide.index = pd.DatetimeIndex(wide.index).to_period("M").to_timestamp()
+    wide.index.name = "date"
+    if wide.isna().any().any():
+        bad = wide.columns[wide.isna().any()].tolist()
+        raise ValueError(f"Monthly CPI panel for {geo} has gaps in {bad}")
     return wide
