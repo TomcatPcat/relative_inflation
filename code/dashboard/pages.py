@@ -505,7 +505,7 @@ def overview(ctx: dict) -> str:
     return f"""
 <p class="kicker">Latest month · {escape(latest)}</p>
 <h1>Who faced higher inflation in Canada</h1>
-<p class="lede">Public distributional CPI for Canada. Each group has its own Survey of Household Spending basket. Every group uses the same official CPI category prices. Primary series: national fine basket, updated path. Indexes equal 100 at the 2019 average.</p>
+<p class="lede">This dashboard is based upon Xavier Jaravel’s <a href="https://www.xavierjaravel.com/dcpi">Distributional CPI methodology</a>. Each group has its own Survey of Household Spending basket. Every group uses the same official CPI category prices. Primary series: national fine basket, updated path. Indexes equal 100 at the 2019 average.</p>
 <div class="hero-actions">
   <a class="button" href="data.html">Download the data</a>
   <a class="button secondary" href="data/canada_latest_month.csv">Latest-month table (CSV)</a>
