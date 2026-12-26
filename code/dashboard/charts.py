@@ -107,12 +107,11 @@ def _footer_lines(cpi_range: str, extra: str = "") -> list[str]:
         blocks.append(extra)
     blocks.append(
         "Adapted from Statistics Canada, Consumer Price Index, monthly, not seasonally adjusted, "
-        f"table 18-10-0004, {cpi_range}. This does not constitute an endorsement by Statistics Canada of this product."
+        f"table 18-10-0004, {cpi_range}."
     )
     blocks.append(
         "Adapted from Statistics Canada, Survey of Household Spending: Public Use Microdata File, "
-        "catalogue 62M0004X, reference years 2017, 2019, 2021 and 2023. "
-        "This does not constitute an endorsement by Statistics Canada of this product."
+        "catalogue 62M0004X, reference years 2017, 2019, 2021 and 2023."
     )
     lines: list[str] = []
     for block in blocks:
