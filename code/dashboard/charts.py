@@ -10,54 +10,55 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-INK = "#1c2833"
-MUTED = "#5d6d7e"
-GRID = "#e5e8eb"
-ALL_ITEMS = "#2c3e50"
-HOUSEHOLD = "#1a5276"
+INK = "#1b2430"
+MUTED = "#243140"
+GRID = "#e6ebf0"
+ALL_ITEMS = "#1b2430"
+HOUSEHOLD = "#0057b8"
+US_LINE = "#d7263d"
 Q_COLORS = {
-    "Q1": "#1f4e79",
-    "Q2": "#2e86ab",
-    "Q3": "#1e8449",
-    "Q4": "#d68910",
-    "Q5": "#c0392b",
+    "Q1": "#0057b8",
+    "Q2": "#008f8c",
+    "Q3": "#2e9b3a",
+    "Q4": "#e07a00",
+    "Q5": "#d7263d",
 }
 D_COLORS = [
-    "#1f4e79",
-    "#2471a3",
-    "#2e86ab",
-    "#148f77",
-    "#1e8449",
-    "#b7950b",
-    "#d68910",
-    "#ca6f1e",
-    "#c0392b",
-    "#7b241c",
+    "#0057b8",
+    "#0077c8",
+    "#008f8c",
+    "#1f9d55",
+    "#2e9b3a",
+    "#c9a000",
+    "#e07a00",
+    "#e05a00",
+    "#d7263d",
+    "#8e1b2c",
 ]
 AGE_COLORS = {
-    "<30": "#1f4e79",
-    "30-39": "#2e86ab",
-    "40-54": "#1e8449",
-    "55-64": "#d68910",
-    "65-74": "#c0392b",
-    "75+": "#6c3483",
+    "<30": "#0057b8",
+    "30-39": "#008f8c",
+    "40-54": "#2e9b3a",
+    "55-64": "#e07a00",
+    "65-74": "#d7263d",
+    "75+": "#7b2cbf",
 }
 TENURE_COLORS = {
-    "owner_free_clear": "#1f4e79",
-    "owner_mortgage": "#d68910",
-    "renter": "#c0392b",
+    "owner_free_clear": "#0057b8",
+    "owner_mortgage": "#e07a00",
+    "renter": "#d7263d",
 }
 PROVINCE_COLORS = [
-    "#1f4e79",
-    "#2e86ab",
-    "#148f77",
-    "#1e8449",
-    "#b7950b",
-    "#d68910",
-    "#ca6f1e",
-    "#c0392b",
-    "#6c3483",
-    "#2c3e50",
+    "#0057b8",
+    "#008f8c",
+    "#2e9b3a",
+    "#c9a000",
+    "#e07a00",
+    "#d7263d",
+    "#7b2cbf",
+    "#0b6e4f",
+    "#c2185b",
+    "#1b2430",
 ]
 
 
@@ -65,10 +66,13 @@ def _style() -> None:
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
-            "axes.edgecolor": "#d5d8dc",
+            "axes.edgecolor": "#c5ced6",
             "axes.labelcolor": INK,
-            "xtick.color": MUTED,
-            "ytick.color": MUTED,
+            "axes.labelsize": 11,
+            "xtick.color": INK,
+            "ytick.color": INK,
+            "xtick.labelsize": 10,
+            "ytick.labelsize": 10,
             "text.color": INK,
             "figure.facecolor": "white",
             "axes.facecolor": "white",
@@ -124,17 +128,19 @@ def _finish(
     subtitle: str,
     cpi_range: str,
     extra: str = "",
-    top: float = 0.86,
+    top: float = 0.80,
+    bottom_extra: float = 0.0,
+    left: float = 0.16,
 ) -> None:
     footer = _footer_lines(cpi_range, extra)
-    bottom = 0.045 + 0.028 * len(footer)
-    fig.tight_layout(rect=(0.01, bottom, 0.99, top))
-    fig.suptitle(title, x=0.01, y=0.985, ha="left", va="top", fontsize=13, fontweight="bold")
-    fig.text(0.01, 0.935, subtitle, ha="left", va="top", fontsize=8.5, color=MUTED)
+    bottom = 0.10 + 0.032 * len(footer) + bottom_extra
+    fig.subplots_adjust(left=left, right=0.98, top=top, bottom=bottom)
+    fig.suptitle(title, x=0.01, y=0.985, ha="left", va="top", fontsize=14, fontweight="bold")
+    fig.text(0.01, 0.925, subtitle, ha="left", va="top", fontsize=9.5, color=INK)
     y = 0.012
     for line in reversed(footer):
-        fig.text(0.01, y, line, ha="left", va="bottom", fontsize=7, color=MUTED)
-        y += 0.026
+        fig.text(0.01, y, line, ha="left", va="bottom", fontsize=8, color=INK)
+        y += 0.028
     dest.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(dest, dpi=120, facecolor="white")
     plt.close(fig)
@@ -166,7 +172,7 @@ def twelve_month_groups(
             _dates(part["date"]),
             part["inflation"] * 100,
             color=color,
-            lw=1.8,
+            lw=2.6,
             label=f"{labels[group]} ({latest['inflation'] * 100:.2f}%)",
         )
     if all_items is not None:
@@ -174,14 +180,32 @@ def twelve_month_groups(
             all_items.index,
             all_items.values * 100,
             color=ALL_ITEMS,
-            lw=1.4,
+            lw=2.0,
             ls="--",
             label=f"All-items CPI ({all_items.iloc[-1] * 100:.2f}%)",
         )
     ax.set_ylabel("Twelve-month inflation (percent)")
     ax.set_xlabel("Month")
-    ax.legend(frameon=False, fontsize=8, loc="upper left", ncol=2)
-    _finish(fig, dest, title=title, subtitle=subtitle, cpi_range=cpi_range)
+    n_labels = len(groups) + (1 if all_items is not None else 0)
+    if n_labels >= 8:
+        ax.legend(
+            frameon=False,
+            fontsize=8.5,
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.16),
+            ncol=3,
+        )
+        _finish(
+            fig,
+            dest,
+            title=title,
+            subtitle=subtitle,
+            cpi_range=cpi_range,
+            bottom_extra=0.16,
+        )
+    else:
+        ax.legend(frameon=False, fontsize=9.5, loc="upper left", ncol=2)
+        _finish(fig, dest, title=title, subtitle=subtitle, cpi_range=cpi_range)
 
 
 def cumulative_gap_groups(
@@ -208,28 +232,34 @@ def cumulative_gap_groups(
             _dates(part["date"]),
             part["cum_gap"] * 100,
             color=color,
-            lw=1.8,
+            lw=2.6,
             label=f"{labels[group]} ({sign}{gap:.2f} pp)",
         )
-    ax.axhline(0, color=ALL_ITEMS, lw=1.0)
-    ax.set_ylabel("Cumulative gap versus all-items (percentage points)")
+    ax.axhline(0, color=ALL_ITEMS, lw=1.2)
+    ax.set_ylabel("Cumulative gap versus all-items\n(percentage points)")
     ax.set_xlabel("Month")
-    ax.legend(frameon=False, fontsize=8, loc="best", ncol=2)
-    _finish(fig, dest, title=title, subtitle=subtitle, cpi_range=cpi_range)
+    ax.legend(
+        frameon=False,
+        fontsize=9,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.16),
+        ncol=3,
+    )
+    _finish(fig, dest, title=title, subtitle=subtitle, cpi_range=cpi_range, top=0.80, bottom_extra=0.14)
 
 
 def all_household_chart(frame: pd.DataFrame, dest: Path, cpi_range: str, latest_label: str) -> None:
     _style()
     fig, axes = plt.subplots(2, 1, figsize=(10.4, 7.6), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
     dates = _dates(frame["date"])
-    axes[0].plot(dates, frame["all_items_inflation"] * 100, color=ALL_ITEMS, lw=1.6, label="All-items CPI")
-    axes[0].plot(dates, frame["inflation"] * 100, color=HOUSEHOLD, lw=1.8, label="All-household index")
+    axes[0].plot(dates, frame["all_items_inflation"] * 100, color=ALL_ITEMS, lw=2.2, label="All-items CPI")
+    axes[0].plot(dates, frame["inflation"] * 100, color=HOUSEHOLD, lw=2.8, label="All-household index")
     last = frame.iloc[-1]
     axes[0].set_ylabel("Twelve-month inflation (percent)")
-    axes[0].legend(frameon=False, fontsize=8)
-    axes[1].plot(dates, frame["inflation_gap"] * 100, color=HOUSEHOLD, lw=1.6)
-    axes[1].axhline(0, color=ALL_ITEMS, lw=1.0)
-    axes[1].set_ylabel("Gap versus all-items (percentage points)")
+    axes[0].legend(frameon=False, fontsize=10)
+    axes[1].plot(dates, frame["inflation_gap"] * 100, color=HOUSEHOLD, lw=2.4)
+    axes[1].axhline(0, color=ALL_ITEMS, lw=1.2)
+    axes[1].set_ylabel("Gap versus all-items (pp)")
     axes[1].set_xlabel("Month")
     subtitle = (
         f"Twelve-month inflation. Latest month: {latest_label}. "
@@ -253,7 +283,7 @@ def ranking_chart(
     latest_label: str,
 ) -> None:
     _style()
-    fig, axes = plt.subplots(2, 2, figsize=(11.4, 9.0))
+    fig, axes = plt.subplots(2, 2, figsize=(12.8, 9.2))
     panels = [
         ("inc_q", "Income quintile"),
         ("cons_d", "Consumption decile"),
@@ -273,7 +303,8 @@ def ranking_chart(
                 [0, 1],
                 [row_peak["rank"], row_latest["rank"]],
                 marker="o",
-                lw=1.6,
+                lw=2.4,
+                color=PROVINCE_COLORS[len(ax.lines) % len(PROVINCE_COLORS)],
             )
             ax.text(
                 1.04,
@@ -281,7 +312,7 @@ def ranking_chart(
                 f"{row_latest['label']}  {row_latest['inflation'] * 100:.2f}%",
                 ha="left",
                 va="center",
-                fontsize=7,
+                fontsize=8,
             )
             ax.text(
                 -0.04,
@@ -289,11 +320,12 @@ def ranking_chart(
                 f"{row_peak['inflation'] * 100:.2f}%",
                 ha="right",
                 va="center",
-                fontsize=7,
+                fontsize=8,
             )
         n = int(part["rank"].max())
         ax.set_ylim(n + 0.6, 0.4)
-        ax.set_xlim(-0.38, 1.85)
+        ax.set_yticks(list(range(1, n + 1)))
+        ax.set_xlim(-0.42, 2.55)
         ax.set_xticks([0, 1], [peak_label, latest_label])
         ax.set_ylabel("Rank")
         ax.set_title(title, loc="left", fontsize=11, fontweight="bold")
@@ -303,7 +335,7 @@ def ranking_chart(
         title=f"Twelve-month inflation ranking: {peak_label} peak versus {latest_label}",
         subtitle="Rank 1 is the highest twelve-month rate. Left labels are peak-month rates. Right labels are latest-month rates.",
         cpi_range=cpi_range,
-        top=0.88,
+        top=0.78,
     )
 
 
@@ -320,13 +352,19 @@ def provincial_all_household_gap(frame: pd.DataFrame, dest: Path, cpi_range: str
             _dates(part["date"]),
             part["cum_gap"] * 100,
             color=PROVINCE_COLORS[i % len(PROVINCE_COLORS)],
-            lw=1.6,
+            lw=2.3,
             label=f"{province} ({sign}{latest:.2f} pp)",
         )
     ax.axhline(0, color=ALL_ITEMS, lw=1.0)
-    ax.set_ylabel("Cumulative gap versus provincial all-items (percentage points)")
+    ax.set_ylabel("Cumulative gap (percentage points)")
     ax.set_xlabel("Month")
-    ax.legend(frameon=False, fontsize=7, ncol=2, loc="best")
+    ax.legend(
+        frameon=False,
+        fontsize=8.5,
+        ncol=2,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.16),
+    )
     _finish(
         fig,
         dest,
@@ -337,6 +375,8 @@ def provincial_all_household_gap(frame: pd.DataFrame, dest: Path, cpi_range: str
         ),
         cpi_range=cpi_range,
         extra="Provincial fine basket, updated path. Atlantic indexes use 2019 shares through 2018.",
+        top=0.82,
+        bottom_extra=0.16,
     )
 
 
@@ -370,6 +410,7 @@ def provincial_quintile_gap_bars(latest: pd.DataFrame, dest: Path, cpi_range: st
         subtitle="Price rise since the 2019 average. Prince Edward Island Q5 is unpublished on the updated path and is omitted.",
         cpi_range=cpi_range,
         extra="Provincial fine basket, updated path. Published cells only.",
+        left=0.24,
     )
 
 
@@ -382,12 +423,12 @@ def canada_us_gap_chart(
 ) -> None:
     _style()
     fig, ax = plt.subplots(figsize=(10.4, 6.4))
-    ax.plot(series["date"], series["canada_gap_pp"], color=HOUSEHOLD, lw=2.0, label="Canada Q1 minus Q5")
-    ax.plot(series["date"], series["us_gap_pp"], color="#c0392b", lw=2.0, label="United States Q1 minus Q5")
-    ax.axhline(0, color=ALL_ITEMS, lw=1.0)
+    ax.plot(series["date"], series["canada_gap_pp"], color=HOUSEHOLD, lw=2.8, label="Canada Q1 minus Q5")
+    ax.plot(series["date"], series["us_gap_pp"], color=US_LINE, lw=2.8, label="United States Q1 minus Q5")
+    ax.axhline(0, color=ALL_ITEMS, lw=1.2)
     ax.set_ylabel("Cumulative Q1 minus Q5 gap (percentage points)")
     ax.set_xlabel("Month")
-    ax.legend(frameon=False, fontsize=8)
+    ax.legend(frameon=False, fontsize=10)
     _finish(
         fig,
         dest,
@@ -399,4 +440,97 @@ def canada_us_gap_chart(
         cpi_range=cpi_range,
         extra=extra,
         top=0.86,
+    )
+
+
+def group_view_chart(
+    frame: pd.DataFrame,
+    *,
+    label: str,
+    color: str,
+    dest: Path,
+    cpi_range: str,
+    latest_label: str,
+    all_items: pd.Series | None = None,
+) -> None:
+    _style()
+    fig, axes = plt.subplots(2, 1, figsize=(10.2, 7.2), sharex=False, gridspec_kw={"height_ratios": [1.15, 1]})
+    part = frame.sort_values("date")
+    axes[0].plot(_dates(part["date"]), part["inflation"] * 100, color=color, lw=2.8, label=label)
+    if all_items is not None:
+        axes[0].plot(all_items.index, all_items.values * 100, color=ALL_ITEMS, lw=2.0, ls="--", label="All-items CPI")
+    axes[0].set_ylabel("Twelve-month inflation (percent)")
+    axes[0].legend(frameon=False, fontsize=10)
+    gap = part.loc[part["date"] >= "2019-01"]
+    axes[1].plot(_dates(gap["date"]), gap["cum_gap"] * 100, color=color, lw=2.8, label=label)
+    axes[1].axhline(0, color=ALL_ITEMS, lw=1.2)
+    axes[1].set_ylabel("Cumulative gap versus all-items\n(percentage points)")
+    axes[1].set_xlabel("Month")
+    last = part.iloc[-1]
+    _finish(
+        fig,
+        dest,
+        title=f"{label}, Canada",
+        subtitle=(
+            f"Latest month: {latest_label}. Twelve-month inflation {last['inflation'] * 100:.2f}%. "
+            f"Cumulative gap versus all-items {last['cum_gap'] * 100:+.2f} pp."
+        ),
+        cpi_range=cpi_range,
+        top=0.88,
+    )
+
+
+def province_view_chart(
+    frame: pd.DataFrame,
+    *,
+    province: str,
+    dest: Path,
+    cpi_range: str,
+    latest_label: str,
+) -> None:
+    _style()
+    fig, ax = plt.subplots(figsize=(10.2, 6.2))
+    plot = frame.loc[(frame["geography"] == province) & (frame["date"] >= "2019-01")]
+    hh = plot.loc[plot["grouping"] == "province"].sort_values("date")
+    ax.plot(
+        _dates(hh["date"]),
+        hh["cum_gap"] * 100,
+        color=INK,
+        lw=3.0,
+        label="All households",
+    )
+    q = plot.loc[plot["grouping"] == "province_inc_q"]
+    for quintile, color in Q_COLORS.items():
+        part = q.loc[q["group"] == f"{province} | {quintile}"].sort_values("date")
+        if part.empty:
+            continue
+        ax.plot(
+            _dates(part["date"]),
+            part["cum_gap"] * 100,
+            color=color,
+            lw=2.3,
+            label=quintile,
+        )
+    ax.axhline(0, color=ALL_ITEMS, lw=1.2)
+    ax.set_ylabel("Cumulative gap (percentage points)")
+    ax.set_xlabel("Month")
+    ax.legend(frameon=False, fontsize=9.5, ncol=3)
+    extra = "Provincial fine basket, updated path. Published cells only."
+    if province == "Prince Edward Island":
+        extra += " Prince Edward Island Q5 is unpublished on the updated path and is omitted."
+    if province in {
+        "Newfoundland and Labrador",
+        "Prince Edward Island",
+        "Nova Scotia",
+        "New Brunswick",
+    }:
+        extra += " Atlantic indexes use 2019 shares through 2018."
+    _finish(
+        fig,
+        dest,
+        title=f"{province}: cumulative gap versus provincial all-items",
+        subtitle=f"Price rise since the 2019 average. Latest month: {latest_label}.",
+        cpi_range=cpi_range,
+        extra=extra,
+        top=0.80,
     )

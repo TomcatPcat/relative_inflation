@@ -31,12 +31,14 @@ from dashboard.charts import (
     all_household_chart,
     canada_us_gap_chart,
     cumulative_gap_groups,
+    group_view_chart,
+    province_view_chart,
     provincial_all_household_gap,
     provincial_quintile_gap_bars,
     ranking_chart,
     twelve_month_groups,
 )
-from dashboard.pages import month_label, pct, pp, write_pages
+from dashboard.pages import GROUP_SLUG, PROVINCE_SLUG, month_label, pct, pp, write_pages
 
 DISPLAY_GROUPINGS = ("all", "inc_q", "cons_d", "age_band", "tenure")
 LABELS = {
@@ -490,6 +492,23 @@ def draw_charts(
             dest=charts / f"cumulative-gap-{slug}.png",
             cpi_range=cpi_range,
         )
+        prefix = {
+            "inc_q": "income",
+            "cons_d": "consumption",
+            "age_band": "age",
+            "tenure": "tenure",
+        }[grouping]
+        for i, group in enumerate(groups):
+            color = colors[group] if isinstance(colors, dict) else colors[i]
+            group_view_chart(
+                frame.loc[frame["group"] == group],
+                label=labels[group],
+                color=color,
+                dest=charts / f"{prefix}-{GROUP_SLUG[group]}.png",
+                cpi_range=cpi_range,
+                latest_label=latest_label,
+                all_items=all_items_series,
+            )
     ranking_chart(
         ranking,
         charts / "june-2022-vs-latest-ranking.png",
@@ -510,6 +529,14 @@ def draw_charts(
         cpi_range,
         latest_label,
     )
+    for province, slug in PROVINCE_SLUG.items():
+        province_view_chart(
+            provincial,
+            province=province,
+            dest=charts / f"province-{slug}.png",
+            cpi_range=cpi_range,
+            latest_label=latest_label,
+        )
     gap_chart = charts / "canada-us-q1-minus-q5-gap.png"
     if us_series is not None and us_ctx.get("available"):
         canada_us_gap_chart(
