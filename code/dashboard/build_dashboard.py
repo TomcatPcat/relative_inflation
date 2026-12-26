@@ -324,8 +324,7 @@ def us_comparison(national: pd.DataFrame, us_path: Path, meta: dict[str, str]) -
         "table": table,
         "chart": True,
         "chart_caption": (
-            f"Shared window from the 2019 average through {month_label(last)}. "
-            "A later Canadian month is not drawn against a missing US month."
+            f"Shared window from the 2019 average through {month_label(last)}."
         ),
     }
     return pd.DataFrame(extract_rows), ctx, pd.DataFrame(series_rows)
@@ -371,9 +370,8 @@ def notes_extract() -> pd.DataFrame:
                 "text": (
                     "Adapted from Statistics Canada, Consumer Price Index, monthly, not seasonally adjusted, "
                     "table 18-10-0004, and Survey of Household Spending: Public Use Microdata File, catalogue 62M0004X. "
-                    "This does not constitute an endorsement by Statistics Canada of this product. "
                     "The distributional CPI design is Xavier Jaravel’s, POID Working Paper No. 121, June 2025. "
-                    "The Canadian application is this project’s. Author: Thomas Michael Pugh."
+                    "Author: Thomas Michael Pugh."
                 ),
             }
         ]
@@ -381,10 +379,8 @@ def notes_extract() -> pd.DataFrame:
     notes = notes.copy()
     notes.loc[notes["item"] == "limit", "text"] = (
         "This index uses common category prices from the official CPI. "
-        "It does not measure different prices paid by different households. "
         "Adapted from Statistics Canada, Consumer Price Index, monthly, not seasonally adjusted, "
-        "table 18-10-0004, and Survey of Household Spending: Public Use Microdata File, catalogue 62M0004X. "
-        "This does not constitute an endorsement by Statistics Canada of this product."
+        "table 18-10-0004, and Survey of Household Spending: Public Use Microdata File, catalogue 62M0004X."
     )
     return pd.concat([notes, extra], ignore_index=True)
 

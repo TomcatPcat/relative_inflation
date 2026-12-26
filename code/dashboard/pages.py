@@ -339,11 +339,11 @@ def month_label(ym: str) -> str:
 
 def notices(cpi_range: str) -> str:
     return f"""
-<p>Adapted from Statistics Canada, Consumer Price Index, monthly, not seasonally adjusted, table 18-10-0004, {escape(cpi_range)}. This does not constitute an endorsement by Statistics Canada of this product.</p>
-<p>Adapted from Statistics Canada, Survey of Household Spending: Public Use Microdata File, catalogue 62M0004X, reference years 2017, 2019, 2021 and 2023. This does not constitute an endorsement by Statistics Canada of this product.</p>
-<p>Adapted from Statistics Canada, Basket weights of the Consumer Price Index, Canada, provinces, Whitehorse, Yellowknife and Iqaluit, table 18-10-0007, basket years 2017, 2021 and 2023. This does not constitute an endorsement by Statistics Canada of this product.</p>
-<p>Adapted from Statistics Canada, Household spending, Canada, regions and provinces, table 11-10-0222, reference years 2017, 2019, 2021 and 2023. This does not constitute an endorsement by Statistics Canada of this product.</p>
-<p>The distributional CPI design is Xavier Jaravel’s. This dashboard follows the public design in Xavier Jaravel, “Distributional Consumer Price Indices,” POID Working Paper No. 121, June 2025. The Canadian application is this project’s. It is not a Statistics Canada product, and it is not a Jaravel series. See <a href="methods.html">methods and caveats</a>.</p>
+<p>Adapted from Statistics Canada, Consumer Price Index, monthly, not seasonally adjusted, table 18-10-0004, {escape(cpi_range)}.</p>
+<p>Adapted from Statistics Canada, Survey of Household Spending: Public Use Microdata File, catalogue 62M0004X, reference years 2017, 2019, 2021 and 2023.</p>
+<p>Adapted from Statistics Canada, Basket weights of the Consumer Price Index, Canada, provinces, Whitehorse, Yellowknife and Iqaluit, table 18-10-0007, basket years 2017, 2021 and 2023.</p>
+<p>Adapted from Statistics Canada, Household spending, Canada, regions and provinces, table 11-10-0222, reference years 2017, 2019, 2021 and 2023.</p>
+<p>This dashboard follows the public design in Xavier Jaravel, “Distributional Consumer Price Indices,” POID Working Paper No. 121, June 2025. See <a href="methods.html">methods and caveats</a>.</p>
 <p>Author: Thomas Michael Pugh.</p>
 """
 
@@ -377,7 +377,7 @@ def layout(title: str, current: str, body: str, cpi_range: str) -> str:
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      {notices(cpi_range)}
+      {"" if current == "methods.html" else notices(cpi_range)}
     </div>
   </footer>
 </body>
@@ -505,7 +505,7 @@ def overview(ctx: dict) -> str:
     return f"""
 <p class="kicker">Latest month · {escape(latest)}</p>
 <h1>Who faced higher inflation in Canada</h1>
-<p class="lede">This dashboard reports a public distributional CPI for Canada. Each socio-demographic group has its own Survey of Household Spending basket. Every group is assigned the same official CPI category price change. The primary series is the national fine basket on the updated path. Indexes equal 100 at the 2019 average.</p>
+<p class="lede">Public distributional CPI for Canada. Each group has its own Survey of Household Spending basket. Every group uses the same official CPI category prices. Primary series: national fine basket, updated path. Indexes equal 100 at the 2019 average.</p>
 <div class="hero-actions">
   <a class="button" href="data.html">Download the data</a>
   <a class="button secondary" href="data/canada_latest_month.csv">Latest-month table (CSV)</a>
@@ -545,7 +545,7 @@ def overview(ctx: dict) -> str:
   <a href="methods.html"><strong>Methods and caveats</strong>Design, limits, and attribution.</a>
   <a href="data.html"><strong>Data downloads</strong>Public aggregate extracts.</a>
 </div>
-<div class="caveat">Every household in a category is assigned the same official price change. The index cannot show different barcodes, unit prices, or products lost by different households.</div>
+<div class="caveat">Every household in a category uses the same official price change. Barcodes, unit prices, and product exit sit outside this index.</div>
 """
 
 
@@ -563,8 +563,8 @@ def income(ctx: dict) -> str:
 <h1>Income quintiles</h1>
 <p class="lede">National income quintiles, fine basket, updated path. In {escape(latest)}, {escape(coolest["label"])} is the coolest quintile at {pct(coolest["inflation"])} and {escape(hottest["label"])} is the hottest at {pct(hottest["inflation"])}. Since 2019, Q1 is {pp(q["Q1"]["cum_gap"])} versus all-items and Q5 is {pp(q["Q5"]["cum_gap"])}.</p>
 {_group_views("income", ctx["income_latest"], latest, all_charts)}
-<p class="note">The latest twelve-month ranking and the cumulative ranking since 2019 are different objects. See <a href="ranking.html">ranking reversal</a>.</p>
-<div class="caveat">Common category prices: the index can show that groups with different baskets face different inflation when category prices move differently. It cannot show different prices paid inside a category.</div>
+<p class="note">Twelve-month ranks and cumulative ranks since 2019 can differ. See <a href="ranking.html">ranking reversal</a>.</p>
+<div class="caveat">Groups with different baskets can face different inflation when category prices move differently. Prices inside a category are common to every group.</div>
 """
 
 
@@ -584,7 +584,7 @@ def consumption(ctx: dict) -> str:
 <h1>Consumption deciles</h1>
 <p class="lede">National consumption deciles, fine basket, updated path. In {escape(latest)}, {escape(coolest["label"])} is at {pct(coolest["inflation"])} and {escape(hottest["label"])} is at {pct(hottest["inflation"])}. Since 2019, D01 is {pp(d01["cum_gap"])} versus all-items and D09 is {pp(d09["cum_gap"])}.</p>
 {_group_views("consumption", rows, latest, all_charts)}
-<div class="caveat">These deciles use household consumption on the public survey file. They are not income quintiles.</div>
+<div class="caveat">These deciles use household consumption on the public survey file.</div>
 """
 
 
@@ -612,7 +612,7 @@ def age_tenure(ctx: dict) -> str:
 {_group_views("age", age, latest, age_charts)}
 <h2>Tenure</h2>
 {_group_views("tenure", tenure, latest, tenure_charts)}
-<div class="caveat">Survey spending on owned housing includes mortgage principal. The CPI owned-accommodation index prices mortgage interest, replacement cost, taxes, insurance, and maintenance. Tenure gaps that run through owned housing inherit that mismatch.</div>
+<div class="caveat">Survey spending on owned housing includes mortgage principal. The CPI owned-accommodation index prices mortgage interest, replacement cost, taxes, insurance, and maintenance.</div>
 """
 
 
@@ -668,15 +668,15 @@ def provincial(ctx: dict) -> str:
     return f"""
 <p class="kicker">Provincial · updated path</p>
 <h1>Provincial results</h1>
-<p class="lede">Provincial fine basket, updated path. The page shows the ten provinces’ all-household indexes and published income-quintile cells. There are no provincial consumption, age, or tenure series in this release. Unpublished cells are omitted from the charts and from this table.</p>
+<p class="lede">Provincial fine basket, updated path. Ten provinces: all-household indexes and published income-quintile cells. Unpublished cells are omitted.</p>
 {chooser("province", "Province view", options)}
 {"".join(views)}
 <div class="caveat">
-<p>The 2017 public file groups the four Atlantic provinces, and groups the territories. Those households stay in the national index.</p>
+<p>The 2017 public file groups the four Atlantic provinces and the territories. Those households stay in the national index.</p>
 <p>Atlantic provincial indexes use 2019 shares through 2018.</p>
-<p>Prince Edward Island Q5 is unpublished on the updated path. That cell has 17 households in 2021 and 22 in 2023. A fixed 2019-basket series for that cell is published and is not shown on these updated-path charts. Every other province-quintile cell is published.</p>
+<p>Prince Edward Island Q5 is unpublished on the updated path. That cell has 17 households in 2021 and 22 in 2023. A fixed 2019-basket series for that cell is published. These charts use the updated path. Every other province-quintile cell is published.</p>
 <p>There is no territorial distributional CPI.</p>
-<p>Provincial prices are not the national prices. Child care and other household services are Canada-only series, so the provincial basket keeps child care inside household operations. Other miscellaneous goods and services use Services provincially.</p>
+<p>Provincial CPI series price the provincial baskets. Child care and other household services are Canada-only series, so the provincial basket keeps child care inside household operations. Other miscellaneous goods and services use Services provincially.</p>
 </div>
 """
 
@@ -734,7 +734,7 @@ def ranking(ctx: dict) -> str:
     return f"""
 <p class="kicker">Ranking</p>
 <h1>Ranking reversal</h1>
-<p class="lede">The twelve-month ranking and the cumulative ranking since 2019 are different objects. At the {escape(peak)} peak, higher-income, higher-consumption, and owner baskets ran hotter on the twelve-month rate. In {escape(latest)} the twelve-month ranking is narrower. For income, Q1 is the coolest quintile on the latest twelve-month rate, at {pct(q["Q1"]["inflation"])}, and the only quintile above all-items since 2019, at {pp(q["Q1"]["cum_gap"])}.</p>
+<p class="lede">At the {escape(peak)} peak, higher-income, higher-consumption, and owner baskets ran hotter on the twelve-month rate. In {escape(latest)} the twelve-month ranking is narrower. For income, Q1 is the coolest quintile on the latest twelve-month rate, at {pct(q["Q1"]["inflation"])}, and the only quintile above all-items since 2019, at {pp(q["Q1"]["cum_gap"])}.</p>
 {chooser("ranking", "Breakdown view", options)}
 {"".join(views)}
 <p class="note">A group can be cool on the latest twelve-month rate and still be above all-items on the price rise since 2019.</p>
@@ -748,9 +748,9 @@ def canada_us(ctx: dict) -> str:
         return f"""
 <p class="kicker">Comparison</p>
 <h1>Canada and the United States</h1>
-<p class="lede">United States figures are not shown. The dashboard build could not download Xavier Jaravel’s public income-quintile D-CPI file from <a href="https://www.xavierjaravel.com/dcpi">https://www.xavierjaravel.com/dcpi</a>. No US inflation figure on this page has been filled in from an earlier note.</p>
+<p class="lede">The dashboard build could not download Xavier Jaravel’s public income-quintile D-CPI file from <a href="https://www.xavierjaravel.com/dcpi">https://www.xavierjaravel.com/dcpi</a>. US figures are omitted.</p>
 <p>Canadian income-quintile results remain on the <a href="income.html">income page</a>. The latest Canadian month is {escape(latest)}.</p>
-<div class="caveat">If a later build obtains the US file, the comparison uses the shared window from the 2019 average through the last month in that file. A later Canadian month has no US counterpart unless the downloaded US file contains that month.</div>
+<div class="caveat">If a later build obtains the US file, the comparison uses the shared window from the 2019 average through the last month in that file.</div>
 """
     rows = []
     for row in us["table"]:
@@ -775,15 +775,14 @@ def canada_us(ctx: dict) -> str:
     return f"""
 <p class="kicker">Comparison</p>
 <h1>Canada and the United States</h1>
-<p class="lede">Household income quintiles only. The comparison uses the shared window from the 2019 average through {escape(us["last_label"])}, the last month in the downloaded US file. Canada’s later endpoint is shown only as a Canada-only row.</p>
+<p class="lede">Household income quintiles. Shared window from the 2019 average through {escape(us["last_label"])}, the last month in the downloaded US file. Canada’s later endpoint is a Canada-only row.</p>
 {chart}
 {table(["Window", "Canada Q1", "Canada Q5", "Canada Q1−Q5", "US Q1", "US Q5", "US Q1−Q5"], rows)}
 <div class="caveat">
 <p>United States figures on this page are from Xavier Jaravel’s public Distributional CPI. Paper: Xavier Jaravel, “Distributional Consumer Price Indices,” POID Working Paper No. 121, June 2025. Series: the income-quintile file downloaded from <a href="https://www.xavierjaravel.com/dcpi">https://www.xavierjaravel.com/dcpi</a>. File: {escape(us["file_name"])}, series dated {escape(us["series_date"])}, last month {escape(us["last_label"])}.</p>
-<p>The comparison uses the shared window from the 2019 average through that last US month. Canada starts in 2016. Canada has no matching 2002 start, so the US long-run gap is not placed beside the Canadian gap since 2019.</p>
-<p>A later Canadian month, including the current Canadian endpoint, has no US counterpart unless the downloaded US file contains that month.</p>
-<p>Jaravel’s 2019 scanner result is a different comparison. It uses barcode prices for retail goods. It is not the public category D-CPI, and it is not shown as a Canada–US result here.</p>
-<p>Owned housing is priced differently in the two official CPIs. The Canadian basket is coarser than the US item structure. The two gaps are not the same statistic measured in two countries.</p>
+<p>The comparison uses the shared window from the 2019 average through that last US month. Canada starts in 2016.</p>
+<p>A later Canadian month has a US counterpart only when the downloaded US file contains that month.</p>
+<p>Owned housing is priced differently in the two official CPIs. The Canadian basket is coarser than the US item structure.</p>
 </div>
 """
 
@@ -793,40 +792,30 @@ def methods(ctx: dict) -> str:
     return f"""
 <p class="kicker">Methods</p>
 <h1>Methods and caveats</h1>
-<p class="lede">The distributional CPI design is Xavier Jaravel’s. This dashboard follows the public design in Xavier Jaravel, “Distributional Consumer Price Indices,” POID Working Paper No. 121, June 2025, <a href="https://poid.lse.ac.uk/textonly/publications/downloads/poidwp121.pdf">https://poid.lse.ac.uk/textonly/publications/downloads/poidwp121.pdf</a>. The same paper is also circulated as CEPR Discussion Paper DP19802. Jaravel’s public US series are posted at <a href="https://www.xavierjaravel.com/dcpi">https://www.xavierjaravel.com/dcpi</a>.</p>
-<p>In that design, each socio-demographic group has its own basket weights, and every group is assigned the same official category price change. The Canadian application is this project’s. It uses Survey of Household Spending baskets and Statistics Canada CPI category indexes. It is not a Statistics Canada product, and it is not a Jaravel series.</p>
-<p>This project’s departures from Jaravel’s US design include the Canadian survey and CPI, a 24-category national concordance, held survey baskets between waves, a Lowe index, and the residual price proxies below. Those choices are this project’s.</p>
-<p>Games of chance are priced with all-items CPI. Financial services are priced with the CPI financial-services index, rebased inside the index. Other miscellaneous goods and services are priced with Other household services in the national index. These proxies are this project’s, not Jaravel’s.</p>
-<p>The index uses common category prices. It does not measure different prices paid by different households, barcode substitution, or product exit.</p>
-<p>A different design that this dashboard does not replicate is Xavier Jaravel, “The Unequal Gains from Product Innovations: Evidence from the U.S. Retail Sector,” <em>Quarterly Journal of Economics</em> 134, no. 2 (2019): 715–783.</p>
-<h2>Primary series</h2>
-<p>National charts and tables use the fine basket and the updated path. The updated index holds 2017 shares through 2018, 2019 shares for 2019–2020, 2021 shares for 2021–2022, and 2023 shares from 2023 onward. Indexes equal 100 at the 2019 average. Twelve-month charts run from {escape(ctx["start_label"])}. The latest month in this build is {escape(ctx["latest_label"])}.</p>
-<p>The provincial page uses the provincial fine basket and the updated path. Fixed-basket paths, the interpolation path, the eight-component basket, and income crossed with tenure are not headline charts. Income crossed with tenure is a latest-month download on the <a href="data.html">data page</a>.</p>
+<p class="lede">This dashboard follows the methodology in Xavier Jaravel, “Distributional Consumer Price Indices,” POID Working Paper No. 121, June 2025, <a href="https://poid.lse.ac.uk/textonly/publications/downloads/poidwp121.pdf">https://poid.lse.ac.uk/textonly/publications/downloads/poidwp121.pdf</a>. The same paper is also circulated as CEPR Discussion Paper DP19802. Jaravel’s public US series are posted at <a href="https://www.xavierjaravel.com/dcpi">https://www.xavierjaravel.com/dcpi</a>.</p>
+<p>In that design, each socio-demographic group has its own basket weights, and every group is assigned the same official category price change. We use Survey of Household Spending baskets and Statistics Canada CPI category indexes.</p>
+<p>Games of chance are priced with all-items CPI. Financial services are priced with the CPI financial-services index, rebased inside the index. Other miscellaneous goods and services are priced with Other household services in the national index.</p>
 <h2>Caveats</h2>
 <ul>
-  <li><strong>Common category prices.</strong> Every household in a category is assigned the same official price change. The index cannot show different barcodes, unit prices, or products lost by different households.</li>
-  <li><strong>Residual proxies.</strong> Games of chance, about 0.25 percent of 2023 consumption, are priced with all-items. Financial services use the financial-services index. Other miscellaneous goods and services use Other household services nationally, and Services provincially.</li>
-  <li><strong>Prince Edward Island Q5 unpublished on the updated path.</strong> That cell has 17 households in 2021 and 22 in 2023. The updated and interpolated provincial series are not published. A fixed 2019-basket series is published. Every other province-quintile cell is published.</li>
-  <li><strong>2017 Atlantic provinces grouped.</strong> The 2017 public file groups the four Atlantic provinces, and groups the territories. Those households stay in the national index. Atlantic provincial indexes use 2019 shares through 2018. There is no territorial distributional CPI.</li>
-  <li><strong>Published-table checks recorded, not matched.</strong> Diary-weighted public-file means differ from published SHS tables. Published tables combine questionnaire and diary estimates and cover the provinces. The differences are recorded in the project comparison file. They are not a claim that the two sources match.</li>
-  <li><strong>Nested check limited to the interpolation path.</strong> The eight-component check uses waves 2017, 2019, and 2023 and the interpolation path. The recorded maximum absolute index difference is about 9e-9. That check does not validate the primary held-basket path, and it does not use the 2021 wave.</li>
-  <li><strong>Owned accommodation.</strong> Survey spending on owned housing includes mortgage principal. The CPI owned-accommodation index does not price principal.</li>
-  <li><strong>2021 basket.</strong> The 2021 wave was collected during the pandemic. It is used for 2021 and 2022.</li>
-  <li><strong>Official weights.</strong> The all-household SHS basket is not the official CPI basket. Table 18-10-0007 is a comparison, not a group weight. There is no 2019 official basket.</li>
+  <li>Every household in a category uses the same official price change. Barcodes, unit prices, and product exit sit outside this index.</li>
+  <li>Prince Edward Island Q5 is unpublished on the updated path. That cell has 17 households in 2021 and 22 in 2023.</li>
+  <li>The 2017 public file groups the Atlantic provinces and the territories. There is no territorial distributional CPI.</li>
+  <li>Survey spending on owned housing includes mortgage principal. The CPI owned-accommodation index prices mortgage interest and replacement cost.</li>
+  <li>The 2021 basket was collected during the pandemic. It is used for 2021 and 2022.</li>
+  <li>The all-household SHS basket differs from the official CPI basket.</li>
 </ul>
-<p>National groups in this release all pass the 30-household rule. The smallest 2023 national cells recorded for this project are under-30 households (178) and top-quintile renters (78).</p>
 <h2>Statistics Canada products</h2>
-<p>The dashboard cites the Statistics Canada Open Licence: <a href="https://www.statcan.gc.ca/en/terms-conditions/open-licence">https://www.statcan.gc.ca/en/terms-conditions/open-licence</a>. The information is licensed as is, with no warranty. The site does not use the Statistics Canada crest, logo, or Government of Canada symbols. It does not ship survey microdata.</p>
+<p>The dashboard cites the Statistics Canada Open Licence: <a href="https://www.statcan.gc.ca/en/terms-conditions/open-licence">https://www.statcan.gc.ca/en/terms-conditions/open-licence</a>.</p>
 <ul>
   <li>Consumer Price Index, monthly, not seasonally adjusted, table 18-10-0004, DOI <a href="https://doi.org/10.25318/1810000401-eng">https://doi.org/10.25318/1810000401-eng</a>. Months used: {escape(ctx["cpi_range"])}.</li>
   <li>Survey of Household Spending: Public Use Microdata File, catalogue 62M0004X, DOI <a href="https://doi.org/10.25318/62m0004x-eng">https://doi.org/10.25318/62m0004x-eng</a>. Reference years 2017, 2019, 2021 and 2023.</li>
   <li>Basket weights of the Consumer Price Index, Canada, provinces, Whitehorse, Yellowknife and Iqaluit, table 18-10-0007. Basket years used: 2017, 2021 and 2023.</li>
   <li>Household spending, Canada, regions and provinces, table 11-10-0222. Reference years 2017, 2019, 2021 and 2023.</li>
-  <li>Basket-update chronology, Statistics Canada document 2301_D70_V1, saved as documentation. It is not a plotted series.</li>
+  <li>Basket-update chronology, Statistics Canada document 2301_D70_V1, saved as documentation.</li>
 </ul>
 <p>Download dates from the build manifest:</p>
 {table(["Product", "File", "Downloaded at (UTC)", "Layout path"], downloads)}
-<p>Author: Thomas Michael Pugh. This dashboard is not endorsed by Statistics Canada or by Xavier Jaravel.</p>
+<p>Author: Thomas Michael Pugh.</p>
 """
 
 
@@ -856,7 +845,7 @@ def data_page(ctx: dict) -> str:
     return f"""
 <p class="kicker">Downloads</p>
 <h1>Data downloads</h1>
-<p class="lede">These files are public aggregate extracts. They are not survey microdata. The full national and provincial repository tables are not shipped here.</p>
+<p class="lede">These files are public aggregate extracts.</p>
 <ul class="download-list">
 {lis}
 </ul>
