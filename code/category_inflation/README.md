@@ -17,6 +17,18 @@ under `outputs/jaravel_cpi/`.
 
 `data/raw/` is gitignored. Microdata stay out of git.
 
+## Dashboard
+
+From the repository root:
+
+```bash
+python code/dashboard/build_dashboard.py
+```
+
+That script reads `outputs/jaravel_cpi/`, downloads Xavier Jaravel’s public
+income-quintile D-CPI into `data/raw/us_dcpi/` when the file is available, and
+writes the upload folder `site/`. The site ships public extracts only.
+
 ## Design
 
 - National baseline, with a provincial income-quintile extension where the

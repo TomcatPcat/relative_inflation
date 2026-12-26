@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ranking reversal · Canadian distributional CPI</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="brand">Canadian distributional CPI</p>
+      <p class="author">Thomas Michael Pugh</p>
+      <nav>
+        <a href="index.html">Overview</a><a href="income.html">Income</a><a href="consumption.html">Consumption</a><a href="age-tenure.html">Age and tenure</a><a href="provincial.html">Provincial</a><a href="ranking.html" aria-current="page">Ranking</a><a href="canada-us.html">Canada and US</a><a href="methods.html">Methods</a><a href="data.html">Data</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    
+<p class="kicker">Ranking</p>
+<h1>Ranking reversal</h1>
+<p class="lede">The twelve-month ranking and the cumulative ranking since 2019 are different objects. At the June 2022 peak, higher-income, higher-consumption, and owner baskets ran hotter on the twelve-month rate. In November 2026 the twelve-month ranking is narrower. For income, Q1 is the coolest quintile on the latest twelve-month rate, at 2.45%, and the only quintile above all-items since 2019, at +0.23 pp.</p>
+
+<div class="chooser">
+  <label for="ranking">Breakdown view</label>
+  <select id="ranking" data-view-group="ranking">
+    <option value="all" selected>All breakdowns</option><option value="inc_q">Income quintile</option><option value="cons_d">Consumption decile</option><option value="age_band">Age of the reference person</option><option value="tenure">Tenure</option>
+  </select>
+  <p class="hint">If JavaScript is off, every group view stays visible below.</p>
+</div>
+<noscript><p class="note">JavaScript is off. Every group view is shown.</p></noscript>
+
+<div class="view" data-view-group="ranking" data-view="all"><figure><div class="chart-scroll"><img src="charts/june-2022-vs-latest-ranking.png" alt="Twelve-month inflation ranks at the peak month and in the latest month"></div><figcaption>Rank 1 is the highest twelve-month rate in that grouping.</figcaption></figure><div class="table-wrap"><table><thead><tr><th>Group</th><th>June 2022 rank</th><th>June 2022 inflation</th><th>November 2026 rank</th><th>November 2026 inflation</th><th>Cumulative gap vs all-items</th></tr></thead><tbody><tr><td>Q4</td><td>1</td><td>7.98%</td><td>1</td><td>2.61%</td><td>−0.70 pp</td></tr><tr><td>Q5, highest income</td><td>2</td><td>7.93%</td><td>2</td><td>2.58%</td><td>−0.95 pp</td></tr><tr><td>Q3</td><td>3</td><td>7.85%</td><td>3</td><td>2.55%</td><td>−0.65 pp</td></tr><tr><td>Q2</td><td>4</td><td>7.62%</td><td>4</td><td>2.51%</td><td>−0.20 pp</td></tr><tr><td>Q1, lowest income</td><td>5</td><td>7.51%</td><td>5</td><td>2.45%</td><td>+0.23 pp</td></tr><tr><td>D08</td><td>3</td><td>7.84%</td><td>1</td><td>2.64%</td><td>−0.73 pp</td></tr><tr><td>D10, highest consumption</td><td>1</td><td>8.50%</td><td>2</td><td>2.62%</td><td>−0.69 pp</td></tr><tr><td>D09</td><td>2</td><td>8.03%</td><td>3</td><td>2.59%</td><td>−0.87 pp</td></tr><tr><td>D07</td><td>4</td><td>7.80%</td><td>4</td><td>2.57%</td><td>−0.40 pp</td></tr><tr><td>D06</td><td>5</td><td>7.52%</td><td>5</td><td>2.55%</td><td>−0.67 pp</td></tr><tr><td>D05</td><td>6</td><td>7.50%</td><td>6</td><td>2.48%</td><td>−0.37 pp</td></tr><tr><td>D04</td><td>7</td><td>7.30%</td><td>7</td><td>2.48%</td><td>−0.37 pp</td></tr><tr><td>D03</td><td>9</td><td>7.16%</td><td>8</td><td>2.43%</td><td>−0.42 pp</td></tr><tr><td>D02</td><td>10</td><td>6.97%</td><td>9</td><td>2.38%</td><td>−0.39 pp</td></tr><tr><td>D01, lowest consumption</td><td>8</td><td>7.22%</td><td>10</td><td>2.35%</td><td>−0.03 pp</td></tr><tr><td>Under 30</td><td>6</td><td>7.57%</td><td>1</td><td>2.73%</td><td>−0.25 pp</td></tr><tr><td>55–64</td><td>1</td><td>8.11%</td><td>2</td><td>2.62%</td><td>−0.36 pp</td></tr><tr><td>40–54</td><td>3</td><td>7.81%</td><td>3</td><td>2.58%</td><td>−0.87 pp</td></tr><tr><td>65–74</td><td>2</td><td>8.10%</td><td>4</td><td>2.55%</td><td>−0.64 pp</td></tr><tr><td>75 and over</td><td>4</td><td>7.68%</td><td>5</td><td>2.48%</td><td>+0.09 pp</td></tr><tr><td>30–39</td><td>5</td><td>7.61%</td><td>6</td><td>2.39%</td><td>−0.68 pp</td></tr><tr><td>Owner without a mortgage</td><td>1</td><td>8.28%</td><td>1</td><td>2.81%</td><td>−1.76 pp</td></tr><tr><td>Renter</td><td>3</td><td>7.03%</td><td>2</td><td>2.71%</td><td>−0.10 pp</td></tr><tr><td>Owner with a mortgage</td><td>2</td><td>7.94%</td><td>3</td><td>2.35%</td><td>−0.37 pp</td></tr></tbody></table></div></div><div class="view" data-view-group="ranking" data-view="inc_q"><h3>Income quintile</h3><div class="table-wrap"><table><thead><tr><th>Group</th><th>June 2022 rank</th><th>June 2022 inflation</th><th>November 2026 rank</th><th>November 2026 inflation</th><th>Cumulative gap vs all-items</th></tr></thead><tbody><tr><td>Q4</td><td>1</td><td>7.98%</td><td>1</td><td>2.61%</td><td>−0.70 pp</td></tr><tr><td>Q5, highest income</td><td>2</td><td>7.93%</td><td>2</td><td>2.58%</td><td>−0.95 pp</td></tr><tr><td>Q3</td><td>3</td><td>7.85%</td><td>3</td><td>2.55%</td><td>−0.65 pp</td></tr><tr><td>Q2</td><td>4</td><td>7.62%</td><td>4</td><td>2.51%</td><td>−0.20 pp</td></tr><tr><td>Q1, lowest income</td><td>5</td><td>7.51%</td><td>5</td><td>2.45%</td><td>+0.23 pp</td></tr></tbody></table></div></div><div class="view" data-view-group="ranking" data-view="cons_d"><h3>Consumption decile</h3><div class="table-wrap"><table><thead><tr><th>Group</th><th>June 2022 rank</th><th>June 2022 inflation</th><th>November 2026 rank</th><th>November 2026 inflation</th><th>Cumulative gap vs all-items</th></tr></thead><tbody><tr><td>D08</td><td>3</td><td>7.84%</td><td>1</td><td>2.64%</td><td>−0.73 pp</td></tr><tr><td>D10, highest consumption</td><td>1</td><td>8.50%</td><td>2</td><td>2.62%</td><td>−0.69 pp</td></tr><tr><td>D09</td><td>2</td><td>8.03%</td><td>3</td><td>2.59%</td><td>−0.87 pp</td></tr><tr><td>D07</td><td>4</td><td>7.80%</td><td>4</td><td>2.57%</td><td>−0.40 pp</td></tr><tr><td>D06</td><td>5</td><td>7.52%</td><td>5</td><td>2.55%</td><td>−0.67 pp</td></tr><tr><td>D05</td><td>6</td><td>7.50%</td><td>6</td><td>2.48%</td><td>−0.37 pp</td></tr><tr><td>D04</td><td>7</td><td>7.30%</td><td>7</td><td>2.48%</td><td>−0.37 pp</td></tr><tr><td>D03</td><td>9</td><td>7.16%</td><td>8</td><td>2.43%</td><td>−0.42 pp</td></tr><tr><td>D02</td><td>10</td><td>6.97%</td><td>9</td><td>2.38%</td><td>−0.39 pp</td></tr><tr><td>D01, lowest consumption</td><td>8</td><td>7.22%</td><td>10</td><td>2.35%</td><td>−0.03 pp</td></tr></tbody></table></div></div><div class="view" data-view-group="ranking" data-view="age_band"><h3>Age of the reference person</h3><div class="table-wrap"><table><thead><tr><th>Group</th><th>June 2022 rank</th><th>June 2022 inflation</th><th>November 2026 rank</th><th>November 2026 inflation</th><th>Cumulative gap vs all-items</th></tr></thead><tbody><tr><td>Under 30</td><td>6</td><td>7.57%</td><td>1</td><td>2.73%</td><td>−0.25 pp</td></tr><tr><td>55–64</td><td>1</td><td>8.11%</td><td>2</td><td>2.62%</td><td>−0.36 pp</td></tr><tr><td>40–54</td><td>3</td><td>7.81%</td><td>3</td><td>2.58%</td><td>−0.87 pp</td></tr><tr><td>65–74</td><td>2</td><td>8.10%</td><td>4</td><td>2.55%</td><td>−0.64 pp</td></tr><tr><td>75 and over</td><td>4</td><td>7.68%</td><td>5</td><td>2.48%</td><td>+0.09 pp</td></tr><tr><td>30–39</td><td>5</td><td>7.61%</td><td>6</td><td>2.39%</td><td>−0.68 pp</td></tr></tbody></table></div></div><div class="view" data-view-group="ranking" data-view="tenure"><h3>Tenure</h3><div class="table-wrap"><table><thead><tr><th>Group</th><th>June 2022 rank</th><th>June 2022 inflation</th><th>November 2026 rank</th><th>November 2026 inflation</th><th>Cumulative gap vs all-items</th></tr></thead><tbody><tr><td>Owner without a mortgage</td><td>1</td><td>8.28%</td><td>1</td><td>2.81%</td><td>−1.76 pp</td></tr><tr><td>Renter</td><td>3</td><td>7.03%</td><td>2</td><td>2.71%</td><td>−0.10 pp</td></tr><tr><td>Owner with a mortgage</td><td>2</td><td>7.94%</td><td>3</td><td>2.35%</td><td>−0.37 pp</td></tr></tbody></table></div></div>
+<p class="note">A group can be cool on the latest twelve-month rate and still be above all-items on the price rise since 2019.</p>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      
+<p>Adapted from Statistics Canada, Consumer Price Index, monthly, not seasonally adjusted, table 18-10-0004, January 2016 to November 2026. This does not constitute an endorsement by Statistics Canada of this product.</p>
+<p>Adapted from Statistics Canada, Survey of Household Spending: Public Use Microdata File, catalogue 62M0004X, reference years 2017, 2019, 2021 and 2023. This does not constitute an endorsement by Statistics Canada of this product.</p>
+<p>Adapted from Statistics Canada, Basket weights of the Consumer Price Index, Canada, provinces, Whitehorse, Yellowknife and Iqaluit, table 18-10-0007, basket years 2017, 2021 and 2023. This does not constitute an endorsement by Statistics Canada of this product.</p>
+<p>Adapted from Statistics Canada, Household spending, Canada, regions and provinces, table 11-10-0222, reference years 2017, 2019, 2021 and 2023. This does not constitute an endorsement by Statistics Canada of this product.</p>
+<p>The distributional CPI design is Xavier Jaravel’s. This dashboard follows the public design in Xavier Jaravel, “Distributional Consumer Price Indices,” POID Working Paper No. 121, June 2025. The Canadian application is this project’s. It is not a Statistics Canada product, and it is not a Jaravel series. See <a href="methods.html">methods and caveats</a>.</p>
+<p>Author: Thomas Michael Pugh.</p>
+
+    </div>
+  </footer>
+</body>
+</html>
