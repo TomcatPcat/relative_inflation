@@ -605,7 +605,7 @@ def overview(ctx: dict) -> str:
   <a href="methods.html"><strong>Methods and caveats</strong>Design, limits, and attribution.</a>
   <a href="data.html"><strong>Data downloads</strong>Public aggregate extracts.</a>
 </div>
-<div class="caveat">Every household in a category uses the same official price change. Barcodes, unit prices, and product exit sit outside this index.</div>
+<div class="caveat">These pages and this work stem solely from the personal curiosity and views of the author and do not necessarily represent the views of the Bank of Canada or, frankly, anyone. Take them with an ocean's worth of salt.</div>
 """
 
 
