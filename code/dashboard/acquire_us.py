@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-from category_inflation.acquire import MANIFEST_FIELDS
+from category_inflation.acquire import MANIFEST_FIELDS, keep_downloaded_at
 from category_inflation.paths import USER_AGENT, manifests_dir, raw_dir, repo_root
 
 DCPI_PAGE = "https://www.xavierjaravel.com/dcpi"
@@ -145,7 +145,7 @@ def download_us_quintiles(*, force: bool = False) -> dict[str, str]:
             f"Zip member {member_name}, series date {series_date}, last month {last_month}."
         ),
     }
-    _upsert_manifest(row)
+    row = _upsert_manifest(row)
     meta = us_dcpi_dir() / "download_meta.csv"
     with meta.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(
@@ -187,18 +187,24 @@ def _last_month(path: Path) -> str:
     return last
 
 
-def _upsert_manifest(row: dict[str, str]) -> None:
+def _upsert_manifest(row: dict[str, str]) -> dict[str, str]:
     dest = manifests_dir() / "downloads.csv"
     rows: list[dict[str, str]] = []
+    previous: dict[str, str] | None = None
     if dest.is_file():
         with dest.open(encoding="utf-8") as fh:
-            rows = list(csv.DictReader(fh))
-    rows = [existing for existing in rows if existing.get("layout_path") != row["layout_path"]]
+            for existing in csv.DictReader(fh):
+                if existing.get("layout_path") == row["layout_path"]:
+                    previous = existing
+                else:
+                    rows.append(existing)
+    row = keep_downloaded_at(row, previous)
     rows.append(row)
     with dest.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(MANIFEST_FIELDS))
         writer.writeheader()
         writer.writerows(rows)
+    return row
 
 
 def load_us_meta() -> dict[str, str] | None:
