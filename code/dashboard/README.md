@@ -1,6 +1,16 @@
 # Static dashboard
 
-Build the upload folder from the repository root:
+Monthly refresh from the repository root:
+
+```bash
+python code/dashboard/update_month.py
+```
+
+That command force-downloads the CPI zip, the weights zip, and the basket
+chronology, keeps existing survey files, rebuilds the indexes and `site/`,
+and copies `site/` onto `docs/` while keeping `docs/.nojekyll`.
+
+Build the upload folder only:
 
 ```bash
 python code/dashboard/build_dashboard.py

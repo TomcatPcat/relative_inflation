@@ -111,6 +111,35 @@ def unpack_shs(year: int, *, force: bool = False) -> Path:
     return extracted
 
 
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def read_manifest_rows() -> list[dict[str, str]]:
+    dest = manifests_dir() / "downloads.csv"
+    if not dest.is_file():
+        return []
+    with dest.open(encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def previous_manifest_by_path() -> dict[str, dict[str, str]]:
+    return {row.get("layout_path", ""): row for row in read_manifest_rows() if row.get("layout_path")}
+
+
+def keep_downloaded_at(row: dict[str, str], previous: dict[str, str] | None) -> dict[str, str]:
+    """Keep the previous download time when the file hash is unchanged."""
+    if (
+        previous
+        and previous.get("sha256") == row.get("sha256")
+        and previous.get("downloaded_at")
+    ):
+        kept = dict(row)
+        kept["downloaded_at"] = previous["downloaded_at"]
+        return kept
+    return row
+
+
 def _manifest_row(
     *,
     url: str,
@@ -118,18 +147,20 @@ def _manifest_row(
     year: str,
     path: Path,
     notes: str = "",
+    previous: dict[str, str] | None = None,
 ) -> dict[str, str]:
-    return {
+    row = {
         "source_url": url,
         "catalogue": catalogue,
         "reference_year": year,
         "file_name": path.name,
         "byte_size": str(path.stat().st_size),
         "sha256": _sha256(path),
-        "downloaded_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "downloaded_at": _now(),
         "layout_path": str(path.relative_to(raw_dir().parent.parent)),
         "notes": notes,
     }
+    return keep_downloaded_at(row, previous)
 
 
 def write_manifest(rows: list[dict[str, str]]) -> Path:
@@ -144,16 +175,33 @@ def write_manifest(rows: list[dict[str, str]]) -> Path:
 def acquire_all(*, force: bool = False) -> Path:
     """Download CPI, SHS, published tables, and the basket chronology."""
     rows: list[dict[str, str]] = []
+    previous = previous_manifest_by_path()
     cpi_dir = cpi_raw_dir()
     cpi_dir.mkdir(parents=True, exist_ok=True)
 
     cpi_zip = download_file(CPI_ZIP_URL, cpi_dir / "18100004-eng.zip", expect_zip=True, force=force)
-    rows.append(_manifest_row(url=CPI_ZIP_URL, catalogue="18-10-0004", year="", path=cpi_zip))
+    rows.append(
+        _manifest_row(
+            url=CPI_ZIP_URL,
+            catalogue="18-10-0004",
+            year="",
+            path=cpi_zip,
+            previous=previous.get("data/raw/cpi/18100004-eng.zip"),
+        )
+    )
 
     weights_zip = download_file(
         WEIGHTS_ZIP_URL, cpi_dir / "18100007-eng.zip", expect_zip=True, force=force
     )
-    rows.append(_manifest_row(url=WEIGHTS_ZIP_URL, catalogue="18-10-0007", year="", path=weights_zip))
+    rows.append(
+        _manifest_row(
+            url=WEIGHTS_ZIP_URL,
+            catalogue="18-10-0007",
+            year="",
+            path=weights_zip,
+            previous=previous.get("data/raw/cpi/18100007-eng.zip"),
+        )
+    )
 
     chronology = download_file(
         CHRONOLOGY_URL,
@@ -168,6 +216,7 @@ def acquire_all(*, force: bool = False) -> Path:
             year="",
             path=chronology,
             notes="Saved HTML of the basket-update chronology.",
+            previous=previous.get("data/raw/cpi/basket-update-chronology.html"),
         )
     )
 
@@ -176,7 +225,16 @@ def acquire_all(*, force: bool = False) -> Path:
     for table, url in TABLE_URLS.items():
         path = download_file(url, tables_dir / f"{table}-eng.zip", expect_zip=True, force=force)
         catalogue = f"{table[:2]}-{table[2:4]}-{table[4:]}"
-        rows.append(_manifest_row(url=url, catalogue=catalogue, year="2017-2023", path=path))
+        layout = f"data/raw/shs_tables/{table}-eng.zip"
+        rows.append(
+            _manifest_row(
+                url=url,
+                catalogue=catalogue,
+                year="2017-2023",
+                path=path,
+                previous=previous.get(layout),
+            )
+        )
 
     for year in SURVEY_YEARS:
         url = SHS_URLS[year]
@@ -191,6 +249,7 @@ def acquire_all(*, force: bool = False) -> Path:
                 year=str(year),
                 path=path,
                 notes="Official Statistics Canada public-use package.",
+                previous=previous.get(f"data/raw/shs/{year}/source.zip"),
             )
         )
 
