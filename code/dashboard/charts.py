@@ -539,6 +539,44 @@ def overview_rate_bars_single(
     )
 
 
+def _draw_rate_bars_shaded(ax, rows: list[dict], xmax: float) -> None:
+    labels = [row["label"] for row in rows]
+    values = [row["inflation"] * 100 for row in rows]
+    prev_values = [row["inflation_prev"] * 100 for row in rows]
+    colors = [_overview_bar_color(row) for row in rows]
+    y = list(range(len(rows)))
+    ax.barh(y, values, color=colors, height=0.72, zorder=2)
+    ax.barh(y, prev_values, color=colors, height=0.72, alpha=0.38, zorder=3)
+    ax.set_yticks(y, labels)
+    ax.tick_params(axis="y", labelsize=8.5)
+    ax.invert_yaxis()
+    ax.set_xlim(0, xmax)
+    ax.set_xlabel("Twelve-month inflation (percent)")
+    for i, (value, prev) in enumerate(zip(values, prev_values)):
+        x = max(value, prev) + xmax * 0.012
+        current = ax.text(
+            x,
+            i,
+            f"{value:.2f}%",
+            va="center",
+            ha="left",
+            fontsize=8,
+            color=INK,
+            fontweight="bold",
+        )
+        ax.annotate(
+            f" ({prev:.2f}%)",
+            xy=(1.0, 0.5),
+            xycoords=current,
+            va="center",
+            ha="left",
+            fontsize=8,
+            color=INK,
+            fontweight="normal",
+            annotation_clip=False,
+        )
+
+
 def overview_rate_bars_panels(
     rows: list[dict],
     dest: Path,
@@ -564,6 +602,43 @@ def overview_rate_bars_panels(
         dest,
         title=f"Twelve-month inflation by breakdown, {latest_label}",
         subtitle="Each panel repeats all-items CPI and all households, then the groups in that breakdown.",
+        cpi_range=cpi_range,
+        top=0.88,
+        left=0.16,
+        wspace=0.62,
+        hspace=0.38,
+    )
+
+
+def overview_rate_bars_panels_shaded(
+    rows: list[dict],
+    dest: Path,
+    cpi_range: str,
+    latest_label: str,
+    previous_label: str,
+) -> None:
+    _style()
+    fig, axes = plt.subplots(2, 2, figsize=(14.4, 10.4))
+    baselines = [row for row in rows if row["kind"] in {"all_items", "all"}]
+    panels = [
+        ("inc_q", "Income quintile"),
+        ("cons_d", "Consumption decile"),
+        ("age_band", "Age of the reference person"),
+        ("tenure", "Tenure"),
+    ]
+    xmax = max(max(row["inflation"], row["inflation_prev"]) for row in rows) * 100 * 1.38
+    for ax, (kind, title) in zip(axes.ravel(), panels):
+        part = baselines + [row for row in rows if row["kind"] == kind]
+        _draw_rate_bars_shaded(ax, part, xmax)
+        ax.set_title(title, loc="left", fontsize=11, fontweight="bold")
+    _finish(
+        fig,
+        dest,
+        title=f"Twelve-month inflation by breakdown, {latest_label}",
+        subtitle=(
+            f"Solid bars and bold figures are {latest_label}. "
+            f"The lighter shade and bracketed figures are {previous_label}."
+        ),
         cpi_range=cpi_range,
         top=0.88,
         left=0.16,

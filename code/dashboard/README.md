@@ -13,7 +13,8 @@ fails, the Canada–US page says so and does not invent US figures.
 
 The overview four-panel chart is written to `site/charts/` from the same
 latest-month rows as the overview table. A monthly rebuild refreshes it.
-Chart options are also written to `site/chart-options/`.
+Chart options, including the shaded previous-month panel chart, are written
+to `site/chart-options/`.
 
 `site/` uses relative paths. Open `site/index.html`. Do not upload `data/raw/`
 or survey microdata.
