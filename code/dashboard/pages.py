@@ -501,26 +501,30 @@ def _group_views(prefix: str, rows: list[dict], latest: str, all_charts: str) ->
 def overview(ctx: dict) -> str:
     latest = ctx["latest_label"]
     hh = ctx["all_household"]
-    q = {row["group"]: row for row in ctx["income_latest"]}
+    rate_rows = [["All-items CPI", pct(hh["all_items_inflation"])]]
+    for rows in (
+        ctx["income_latest"],
+        ctx["cons_latest"],
+        ctx["age_latest"],
+        ctx["tenure_latest"],
+    ):
+        for row in rows:
+            rate_rows.append([row["label"], pct(row["inflation"])])
     return f"""
 <p class="kicker">Latest month · {escape(latest)}</p>
 <h1>Who faced higher inflation in Canada</h1>
-<p class="lede">This dashboard is based upon Xavier Jaravel’s <a href="https://www.xavierjaravel.com/dcpi">Distributional CPI methodology</a>. Each group has its own Survey of Household Spending basket. Every group uses the same official CPI category prices. Primary series: national fine basket, updated path. Indexes equal 100 at the 2019 average.</p>
+<p class="lede">This dashboard is based upon Xavier Jaravel’s <a href="https://www.xavierjaravel.com/dcpi">Distributional CPI methodology</a>, applied to Canadian data to study the distribution of inflation rates across different groups in Canada, using Statistics Canada's CPI series and the biennial Survey of Household Spending.</p>
+<p>The methodology uses different spending baskets between groups to weight the official inflation series at the most granular level publicly available and consider different relative exposures to inflation. Intuitively, if a low income household spends mostly on food and shelter, whereas a high income household buys mostly vehicles and leisure goods, then on this methodology, they will experience different inflation when those goods have different price changes. Of course, this can only go as far as publicly available price data. We cannot speak to different distribution of inflation due to change in prices for 20 year Scotch versus unbranded vodka, or for luxury SUVs versus basic-trim sedans, nor for the relative ease (or unease) of switching down to a 12 year aged whisky versus the lack of products to switch down to at the bottom of a quality index. Nor does this speak to different wealth portfolios or saving rates. Nonetheless, this remains a step forward in public discourse in inflation, namely, a (lower bound) estimate of how much heterogeneity there is in inflation across households.</p>
+<p>Note that the single-index baseline ('official CPI') may differ slightly from the SHS-basket-constructed 'all-household' index, which is compared in the <a href="methods.html">methods section</a>.</p>
+<p>Each group has its own Survey of Household Spending basket and every group uses the same official CPI category prices.</p>
 <div class="hero-actions">
   <a class="button" href="data.html">Download the data</a>
   <a class="button secondary" href="data/canada_latest_month.csv">Latest-month table (CSV)</a>
 </div>
-<div class="cards">
-  <div class="card"><div class="k">All-household twelve-month inflation</div><div class="v">{pct(hh["inflation"])}</div></div>
-  <div class="card"><div class="k">All-items CPI</div><div class="v">{pct(hh["all_items_inflation"])}</div></div>
-  <div class="card"><div class="k">All-household gap vs all-items</div><div class="v">{pp(hh["inflation_gap"])}</div></div>
-  <div class="card"><div class="k">Cumulative gap since 2019</div><div class="v">{pp(hh["cum_gap"])}</div></div>
-</div>
-<div class="panel">
-  <p>In {escape(latest)} the all-household index is {hh["index"]:.2f} and all-items is {hh["all_items_index"]:.2f}. Twelve-month inflation is {pct(hh["inflation"])} for all households and {pct(hh["all_items_inflation"])} for all-items. The cumulative gap since the 2019 average is {pp(hh["cum_gap"])}.</p>
-  <p>On the latest twelve-month rate, Q1 is {pct(q["Q1"]["inflation"])} and Q5 is {pct(q["Q5"]["inflation"])}. Since 2019, Q1 is {pp(q["Q1"]["cum_gap"])} versus all-items and Q5 is {pp(q["Q5"]["cum_gap"])}. The cumulative Q1-minus-Q5 gap is {pp(q["Q1"]["cum_from_2019"] - q["Q5"]["cum_from_2019"])}.</p>
-</div>
-{figure("charts/all-household-vs-all-items-inflation.png", "All-household twelve-month inflation compared with all-items CPI", "Primary national series: fine basket, updated path. The lower panel is the twelve-month gap versus all-items.")}
+<h2>Twelve-month inflation, {escape(latest)}</h2>
+<p class="note">The single-index row is all-items CPI.</p>
+{table(["Group", f"Twelve-month inflation, {latest}"], rate_rows)}
+{figure("charts/twelve-month-inflation-income-quintile.png", "Twelve-month inflation by income quintile", "Dashed line is all-items CPI.")}
 <h2>Choose a breakdown</h2>
 <div class="chooser">
   <label for="breakdown-jump">Breakdown</label>
@@ -789,12 +793,25 @@ def canada_us(ctx: dict) -> str:
 
 def methods(ctx: dict) -> str:
     downloads = ctx["download_rows"]
+    latest = ctx["latest_label"]
+    hh = ctx["all_household"]
     return f"""
 <p class="kicker">Methods</p>
 <h1>Methods and caveats</h1>
 <p class="lede">This dashboard follows the methodology in Xavier Jaravel, “Distributional Consumer Price Indices,” POID Working Paper No. 121, June 2025, <a href="https://poid.lse.ac.uk/textonly/publications/downloads/poidwp121.pdf">https://poid.lse.ac.uk/textonly/publications/downloads/poidwp121.pdf</a>. The same paper is also circulated as CEPR Discussion Paper DP19802. Jaravel’s public US series are posted at <a href="https://www.xavierjaravel.com/dcpi">https://www.xavierjaravel.com/dcpi</a>.</p>
 <p>In that design, each socio-demographic group has its own basket weights, and every group is assigned the same official category price change. We use Survey of Household Spending baskets and Statistics Canada CPI category indexes.</p>
 <p>Games of chance are priced with all-items CPI. Financial services are priced with the CPI financial-services index, rebased inside the index. Other miscellaneous goods and services are priced with Other household services in the national index.</p>
+<h2>All-household and all-items</h2>
+<div class="cards">
+  <div class="card"><div class="k">All-household twelve-month inflation</div><div class="v">{pct(hh["inflation"])}</div></div>
+  <div class="card"><div class="k">All-items CPI</div><div class="v">{pct(hh["all_items_inflation"])}</div></div>
+  <div class="card"><div class="k">All-household gap vs all-items</div><div class="v">{pp(hh["inflation_gap"])}</div></div>
+  <div class="card"><div class="k">Cumulative gap since 2019</div><div class="v">{pp(hh["cum_gap"])}</div></div>
+</div>
+<div class="panel">
+  <p>In {escape(latest)} the all-household index is {hh["index"]:.2f} and all-items is {hh["all_items_index"]:.2f}. Twelve-month inflation is {pct(hh["inflation"])} for all households and {pct(hh["all_items_inflation"])} for all-items. The cumulative gap since the 2019 average is {pp(hh["cum_gap"])}.</p>
+</div>
+{figure("charts/all-household-vs-all-items-inflation.png", "All-household twelve-month inflation compared with all-items CPI", "Primary national series: fine basket, updated path. The lower panel is the twelve-month gap versus all-items.")}
 <h2>Caveats</h2>
 <ul>
   <li>Every household in a category uses the same official price change. Barcodes, unit prices, and product exit sit outside this index.</li>
