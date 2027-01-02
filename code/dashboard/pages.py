@@ -191,6 +191,7 @@ a { overflow-wrap: anywhere; }
   margin: 1rem 0 0.4rem;
 }
 html:not(.js) .chooser { display: none; }
+html:not(.js) .js-only { display: none; }
 .chooser label { font-weight: 700; }
 .chooser select {
   min-width: 16rem;
@@ -309,6 +310,18 @@ th { background: #eef3f8; font-weight: 700; }
 }
 .site-footer p { max-width: none; margin: 0.45rem 0; }
 a { color: var(--accent); }
+.chart-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.4rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+.chart-toggle input {
+  width: 1.05rem;
+  height: 1.05rem;
+}
 noscript .js-only { display: none; }
 """
 
@@ -328,6 +341,23 @@ var jump = document.getElementById("breakdown-jump");
 if (jump) {
   jump.addEventListener("change", function () {
     if (jump.value) window.location.href = jump.value;
+  });
+}
+var shade = document.getElementById("shade-last-month");
+var panel = document.getElementById("overview-panel-chart");
+if (shade && panel) {
+  var image = panel.querySelector("img");
+  var caption = panel.querySelector("figcaption");
+  shade.addEventListener("change", function () {
+    if (shade.checked) {
+      image.src = "charts/overview-twelve-month-bars-panels-shaded.png";
+      image.alt = "Twelve-month inflation by breakdown, with last month shaded";
+      caption.textContent = panel.getAttribute("data-shaded-caption");
+    } else {
+      image.src = "charts/overview-twelve-month-bars-panels.png";
+      image.alt = "Twelve-month inflation by breakdown";
+      caption.textContent = panel.getAttribute("data-plain-caption");
+    }
   });
 }
 """
@@ -579,7 +609,14 @@ def overview(ctx: dict) -> str:
   <p class="note">All-items CPI and all households are listed first.</p>
   {table(["Group", f"Twelve-month inflation, {latest}"], rate_rows)}
 </details>
-{figure("charts/overview-twelve-month-bars-panels.png", "Twelve-month inflation by breakdown", "Each panel repeats all-items CPI and all households.")}
+<label class="chart-toggle js-only" for="shade-last-month">
+  <input type="checkbox" id="shade-last-month">
+  Show last month
+</label>
+<figure id="overview-panel-chart" data-plain-caption="Each panel repeats all-items CPI and all households." data-shaded-caption="Solid bars and bold figures are {escape(latest)}. The lighter shade and bracketed figures are {escape(ctx["previous_label"])}.">
+  <div class="chart-scroll"><img src="charts/overview-twelve-month-bars-panels.png" alt="Twelve-month inflation by breakdown"></div>
+  <figcaption>Each panel repeats all-items CPI and all households.</figcaption>
+</figure>
 {figure("charts/twelve-month-inflation-income-quintile.png", "Twelve-month inflation by income quintile", "Dashed line is all-items CPI.")}
 <h2>Choose a breakdown</h2>
 <div class="chooser">

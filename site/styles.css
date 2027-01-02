@@ -132,6 +132,7 @@ a { overflow-wrap: anywhere; }
   margin: 1rem 0 0.4rem;
 }
 html:not(.js) .chooser { display: none; }
+html:not(.js) .js-only { display: none; }
 .chooser label { font-weight: 700; }
 .chooser select {
   min-width: 16rem;
@@ -250,4 +251,16 @@ th { background: #eef3f8; font-weight: 700; }
 }
 .site-footer p { max-width: none; margin: 0.45rem 0; }
 a { color: var(--accent); }
+.chart-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.4rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+.chart-toggle input {
+  width: 1.05rem;
+  height: 1.05rem;
+}
 noscript .js-only { display: none; }

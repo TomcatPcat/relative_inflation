@@ -507,6 +507,10 @@ def draw_charts(
         latest_label,
         previous_label,
     )
+    shutil.copyfile(
+        options / "overview-twelve-month-bars-panels-shaded.png",
+        charts / "overview-twelve-month-bars-panels-shaded.png",
+    )
     start_label = month_label(str(national["date"].min()))
     all_items = (
         national.loc[national["grouping"] == "all", ["date", "all_items_inflation"]]
@@ -674,6 +678,7 @@ def main() -> Path:
     hh_latest = household.loc[household["date"] == latest].iloc[0]
     ctx = {
         "latest_label": latest_label,
+        "previous_label": month_label(previous_month(national, latest)),
         "start_label": start_label,
         "peak_label": peak_label,
         "cpi_range": cpi_range,
