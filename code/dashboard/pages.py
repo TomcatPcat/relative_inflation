@@ -498,18 +498,43 @@ def _group_views(prefix: str, rows: list[dict], latest: str, all_charts: str) ->
     return chooser(prefix, "Group view", options) + "".join(views)
 
 
+def overview_rate_rows(ctx: dict) -> list[dict]:
+    hh = ctx["all_household"]
+    rows = [
+        {
+            "label": "All-items CPI",
+            "inflation": hh["all_items_inflation"],
+            "kind": "all_items",
+            "group": "all_items",
+        },
+        {
+            "label": "All households",
+            "inflation": hh["inflation"],
+            "kind": "all",
+            "group": "all",
+        },
+    ]
+    for kind, key in (
+        ("inc_q", "income_latest"),
+        ("cons_d", "cons_latest"),
+        ("age_band", "age_latest"),
+        ("tenure", "tenure_latest"),
+    ):
+        for row in ctx[key]:
+            rows.append(
+                {
+                    "label": row["label"],
+                    "inflation": row["inflation"],
+                    "kind": kind,
+                    "group": row["group"],
+                }
+            )
+    return rows
+
+
 def overview(ctx: dict) -> str:
     latest = ctx["latest_label"]
-    hh = ctx["all_household"]
-    rate_rows = [["All-items CPI", pct(hh["all_items_inflation"])]]
-    for rows in (
-        ctx["income_latest"],
-        ctx["cons_latest"],
-        ctx["age_latest"],
-        ctx["tenure_latest"],
-    ):
-        for row in rows:
-            rate_rows.append([row["label"], pct(row["inflation"])])
+    rate_rows = [[row["label"], pct(row["inflation"])] for row in overview_rate_rows(ctx)]
     return f"""
 <p class="kicker">Latest month · {escape(latest)}</p>
 <h1>Who faced higher inflation in Canada</h1>
@@ -522,7 +547,7 @@ def overview(ctx: dict) -> str:
   <a class="button secondary" href="data/canada_latest_month.csv">Latest-month table (CSV)</a>
 </div>
 <h2>Twelve-month inflation, {escape(latest)}</h2>
-<p class="note">The single-index row is all-items CPI.</p>
+<p class="note">All-items CPI and all households are listed first.</p>
 {table(["Group", f"Twelve-month inflation, {latest}"], rate_rows)}
 {figure("charts/twelve-month-inflation-income-quintile.png", "Twelve-month inflation by income quintile", "Dashed line is all-items CPI.")}
 <h2>Choose a breakdown</h2>

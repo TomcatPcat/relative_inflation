@@ -130,10 +130,17 @@ def _finish(
     top: float = 0.80,
     bottom_extra: float = 0.0,
     left: float = 0.16,
+    wspace: float | None = None,
+    hspace: float | None = None,
 ) -> None:
     footer = _footer_lines(cpi_range, extra)
     bottom = 0.10 + 0.032 * len(footer) + bottom_extra
-    fig.subplots_adjust(left=left, right=0.98, top=top, bottom=bottom)
+    adjust = {"left": left, "right": 0.98, "top": top, "bottom": bottom}
+    if wspace is not None:
+        adjust["wspace"] = wspace
+    if hspace is not None:
+        adjust["hspace"] = hspace
+    fig.subplots_adjust(**adjust)
     fig.suptitle(title, x=0.01, y=0.985, ha="left", va="top", fontsize=14, fontweight="bold")
     fig.text(0.01, 0.925, subtitle, ha="left", va="top", fontsize=9.5, color=INK)
     y = 0.012
@@ -476,6 +483,91 @@ def group_view_chart(
         ),
         cpi_range=cpi_range,
         top=0.88,
+    )
+
+
+def _overview_bar_color(row: dict) -> str:
+    kind = row["kind"]
+    group = row["group"]
+    if kind == "all_items":
+        return ALL_ITEMS
+    if kind == "all":
+        return HOUSEHOLD
+    if kind == "inc_q":
+        return Q_COLORS[group]
+    if kind == "cons_d":
+        return D_COLORS[int(group[1:]) - 1]
+    if kind == "age_band":
+        return AGE_COLORS[group]
+    return TENURE_COLORS[group]
+
+
+def _draw_rate_bars(ax, rows: list[dict], xmax: float) -> None:
+    labels = [row["label"] for row in rows]
+    values = [row["inflation"] * 100 for row in rows]
+    colors = [_overview_bar_color(row) for row in rows]
+    y = list(range(len(rows)))
+    ax.barh(y, values, color=colors, height=0.72)
+    ax.set_yticks(y, labels)
+    ax.tick_params(axis="y", labelsize=8.5)
+    ax.invert_yaxis()
+    ax.set_xlim(0, xmax)
+    ax.set_xlabel("Twelve-month inflation (percent)")
+    for i, value in enumerate(values):
+        ax.text(value + xmax * 0.012, i, f"{value:.2f}%", va="center", ha="left", fontsize=8, color=INK)
+
+
+def overview_rate_bars_single(
+    rows: list[dict],
+    dest: Path,
+    cpi_range: str,
+    latest_label: str,
+) -> None:
+    _style()
+    fig, ax = plt.subplots(figsize=(10.6, 11.4))
+    xmax = max(row["inflation"] for row in rows) * 100 * 1.18
+    _draw_rate_bars(ax, rows, xmax)
+    _finish(
+        fig,
+        dest,
+        title=f"Twelve-month inflation, {latest_label}",
+        subtitle="Same groups and rates as the overview table.",
+        cpi_range=cpi_range,
+        top=0.90,
+        left=0.26,
+    )
+
+
+def overview_rate_bars_panels(
+    rows: list[dict],
+    dest: Path,
+    cpi_range: str,
+    latest_label: str,
+) -> None:
+    _style()
+    fig, axes = plt.subplots(2, 2, figsize=(13.8, 10.4))
+    baselines = [row for row in rows if row["kind"] in {"all_items", "all"}]
+    panels = [
+        ("inc_q", "Income quintile"),
+        ("cons_d", "Consumption decile"),
+        ("age_band", "Age of the reference person"),
+        ("tenure", "Tenure"),
+    ]
+    xmax = max(row["inflation"] for row in rows) * 100 * 1.22
+    for ax, (kind, title) in zip(axes.ravel(), panels):
+        part = baselines + [row for row in rows if row["kind"] == kind]
+        _draw_rate_bars(ax, part, xmax)
+        ax.set_title(title, loc="left", fontsize=11, fontweight="bold")
+    _finish(
+        fig,
+        dest,
+        title=f"Twelve-month inflation by breakdown, {latest_label}",
+        subtitle="Each panel repeats all-items CPI and all households, then the groups in that breakdown.",
+        cpi_range=cpi_range,
+        top=0.88,
+        left=0.16,
+        wspace=0.62,
+        hspace=0.38,
     )
 
 

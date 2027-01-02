@@ -34,11 +34,13 @@ from dashboard.charts import (
     group_view_chart,
     province_view_chart,
     provincial_all_household_gap,
+    overview_rate_bars_panels,
+    overview_rate_bars_single,
     provincial_quintile_gap_bars,
     ranking_chart,
     twelve_month_groups,
 )
-from dashboard.pages import GROUP_SLUG, PROVINCE_SLUG, month_label, pct, pp, write_pages
+from dashboard.pages import GROUP_SLUG, PROVINCE_SLUG, month_label, overview_rate_rows, pct, pp, write_pages
 
 DISPLAY_GROUPINGS = ("all", "inc_q", "cons_d", "age_band", "tenure")
 LABELS = {
@@ -440,9 +442,24 @@ def draw_charts(
     peak_label: str,
     us_series: pd.DataFrame | None,
     us_ctx: dict,
+    overview_rates: list[dict],
 ) -> None:
     charts = site / "charts"
     charts.mkdir(parents=True, exist_ok=True)
+    options = site / "chart-options"
+    options.mkdir(parents=True, exist_ok=True)
+    overview_rate_bars_single(
+        overview_rates,
+        options / "overview-twelve-month-bars-single.png",
+        cpi_range,
+        latest_label,
+    )
+    overview_rate_bars_panels(
+        overview_rates,
+        options / "overview-twelve-month-bars-panels.png",
+        cpi_range,
+        latest_label,
+    )
     start_label = month_label(str(national["date"].min()))
     all_items = (
         national.loc[national["grouping"] == "all", ["date", "all_items_inflation"]]
@@ -607,19 +624,6 @@ def main() -> Path:
         us_extract,
         notes_extract(),
     )
-    draw_charts(
-        site,
-        national,
-        household,
-        provincial,
-        ranking,
-        cpi_range,
-        latest_label,
-        peak_label,
-        us_series,
-        us_ctx,
-    )
-
     hh_latest = household.loc[household["date"] == latest].iloc[0]
     ctx = {
         "latest_label": latest_label,
@@ -643,6 +647,20 @@ def main() -> Path:
         "us": us_ctx,
         "download_rows": download_rows(),
     }
+    overview_rates = overview_rate_rows(ctx)
+    draw_charts(
+        site,
+        national,
+        household,
+        provincial,
+        ranking,
+        cpi_range,
+        latest_label,
+        peak_label,
+        us_series,
+        us_ctx,
+        overview_rates,
+    )
     write_pages(site, ctx)
     print(site)
     return site
