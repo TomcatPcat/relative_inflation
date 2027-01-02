@@ -12,6 +12,7 @@ HTML into site/. It does not read folders outside the repository.
 from __future__ import annotations
 
 import csv
+import shutil
 import sys
 from pathlib import Path
 
@@ -459,6 +460,10 @@ def draw_charts(
         options / "overview-twelve-month-bars-panels.png",
         cpi_range,
         latest_label,
+    )
+    shutil.copyfile(
+        options / "overview-twelve-month-bars-panels.png",
+        charts / "overview-twelve-month-bars-panels.png",
     )
     start_label = month_label(str(national["date"].min()))
     all_items = (

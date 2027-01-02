@@ -11,8 +11,9 @@ United States series link from [https://www.xavierjaravel.com/dcpi](https://www.
 and stores the income-quintile file under `data/raw/us_dcpi/`. If that download
 fails, the Canada–US page says so and does not invent US figures.
 
-The overview table chart options are written to `site/chart-options/` from the
-same latest-month rows as the overview table. A monthly rebuild refreshes them.
+The overview four-panel chart is written to `site/charts/` from the same
+latest-month rows as the overview table. A monthly rebuild refreshes it.
+Chart options are also written to `site/chart-options/`.
 
 `site/` uses relative paths. Open `site/index.html`. Do not upload `data/raw/`
 or survey microdata.

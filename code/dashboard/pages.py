@@ -549,6 +549,7 @@ def overview(ctx: dict) -> str:
 <h2>Twelve-month inflation, {escape(latest)}</h2>
 <p class="note">All-items CPI and all households are listed first.</p>
 {table(["Group", f"Twelve-month inflation, {latest}"], rate_rows)}
+{figure("charts/overview-twelve-month-bars-panels.png", "Twelve-month inflation by breakdown", "Each panel repeats all-items CPI and all households.")}
 {figure("charts/twelve-month-inflation-income-quintile.png", "Twelve-month inflation by income quintile", "Dashed line is all-items CPI.")}
 <h2>Choose a breakdown</h2>
 <div class="chooser">

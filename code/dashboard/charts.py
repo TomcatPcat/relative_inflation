@@ -15,6 +15,7 @@ MUTED = "#243140"
 GRID = "#e6ebf0"
 ALL_ITEMS = "#1b2430"
 HOUSEHOLD = "#0057b8"
+OVERVIEW_HOUSEHOLD = "#8c4a2f"
 US_LINE = "#d7263d"
 Q_COLORS = {
     "Q1": "#0057b8",
@@ -492,7 +493,7 @@ def _overview_bar_color(row: dict) -> str:
     if kind == "all_items":
         return ALL_ITEMS
     if kind == "all":
-        return HOUSEHOLD
+        return OVERVIEW_HOUSEHOLD
     if kind == "inc_q":
         return Q_COLORS[group]
     if kind == "cons_d":
