@@ -344,12 +344,23 @@ if (jump) {
   });
 }
 var shade = document.getElementById("shade-last-month");
+var gap = document.getElementById("minus-all-households");
 var panel = document.getElementById("overview-panel-chart");
-if (shade && panel) {
+if (shade && gap && panel) {
   var image = panel.querySelector("img");
   var caption = panel.querySelector("figcaption");
-  shade.addEventListener("change", function () {
-    if (shade.checked) {
+  function applyOverviewChart() {
+    var last = shade.checked;
+    var minus = gap.checked;
+    if (minus && last) {
+      image.src = "charts/overview-twelve-month-bars-panels-gap-shaded.png";
+      image.alt = "Twelve-month gap versus all households, with last month shaded";
+      caption.textContent = panel.getAttribute("data-gap-shaded-caption");
+    } else if (minus) {
+      image.src = "charts/overview-twelve-month-bars-panels-gap.png";
+      image.alt = "Twelve-month gap versus all households by breakdown";
+      caption.textContent = panel.getAttribute("data-gap-caption");
+    } else if (last) {
       image.src = "charts/overview-twelve-month-bars-panels-shaded.png";
       image.alt = "Twelve-month inflation by breakdown, with last month shaded";
       caption.textContent = panel.getAttribute("data-shaded-caption");
@@ -358,7 +369,9 @@ if (shade && panel) {
       image.alt = "Twelve-month inflation by breakdown";
       caption.textContent = panel.getAttribute("data-plain-caption");
     }
-  });
+  }
+  shade.addEventListener("change", applyOverviewChart);
+  gap.addEventListener("change", applyOverviewChart);
 }
 """
 
@@ -613,7 +626,11 @@ def overview(ctx: dict) -> str:
   <input type="checkbox" id="shade-last-month">
   Show last month
 </label>
-<figure id="overview-panel-chart" data-plain-caption="Each panel repeats all-items CPI and all households." data-shaded-caption="Solid bars and bold figures are {escape(latest)}. The lighter shade and bracketed figures are {escape(ctx["previous_label"])}.">
+<label class="chart-toggle js-only" for="minus-all-households">
+  <input type="checkbox" id="minus-all-households">
+  Minus all households
+</label>
+<figure id="overview-panel-chart" data-plain-caption="Each panel repeats all-items CPI and all households." data-shaded-caption="Solid bars and bold figures are {escape(latest)}. The lighter shade and bracketed figures are {escape(ctx["previous_label"])}." data-gap-caption="Each bar is that group’s rate minus all households. All households is 0.00 pp. All-items CPI is all-items minus all households." data-gap-shaded-caption="Solid bars and bold figures are {escape(latest)}. The lighter shade and bracketed figures are {escape(ctx["previous_label"])}. Each month uses that month’s all-household rate. All households is 0.00 pp. All-items CPI is all-items minus all households.">
   <div class="chart-scroll"><img src="charts/overview-twelve-month-bars-panels.png" alt="Twelve-month inflation by breakdown"></div>
   <figcaption>Each panel repeats all-items CPI and all households.</figcaption>
 </figure>

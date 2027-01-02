@@ -647,6 +647,205 @@ def overview_rate_bars_panels_shaded(
     )
 
 
+def _gap_pp(value: float) -> str:
+    points = value * 100
+    if abs(points) < 0.005:
+        return "0.00 pp"
+    sign = "+" if points > 0 else "−"
+    return f"{sign}{abs(points):.2f} pp"
+
+
+def _gap_xlim(values: list[float], shaded: bool) -> tuple[float, float]:
+    span = max(abs(value) for value in values) * 100
+    limit = span + (0.42 if shaded else 0.22)
+    limit = max(limit, span * (1.85 if shaded else 1.55))
+    return -limit, limit
+
+
+def _gap_label_side(value: float, prev: float | None = None) -> str:
+    other = 0.0 if prev is None else prev
+    right = max(value, other, 0.0)
+    left = min(value, other, 0.0)
+    return "right" if right >= abs(left) else "left"
+
+
+def _draw_gap_bars(ax, rows: list[dict], xlim: tuple[float, float]) -> None:
+    labels = [row["label"] for row in rows]
+    values = [row["gap"] * 100 for row in rows]
+    colors = [_overview_bar_color(row) for row in rows]
+    y = list(range(len(rows)))
+    ax.barh(y, values, color=colors, height=0.72, zorder=2)
+    ax.axvline(0, color=ALL_ITEMS, lw=1.1, zorder=4)
+    ax.set_yticks(y, labels)
+    ax.tick_params(axis="y", labelsize=8.5)
+    ax.invert_yaxis()
+    ax.set_xlim(*xlim)
+    ax.set_xlabel("Gap versus all households (percentage points)")
+    span = xlim[1] - xlim[0]
+    for i, value in enumerate(values):
+        offset = span * 0.014
+        if _gap_label_side(value) == "right":
+            ax.text(
+                max(value, 0) + offset,
+                i,
+                _gap_pp(value / 100),
+                va="center",
+                ha="left",
+                fontsize=8,
+                color=INK,
+            )
+        else:
+            ax.text(
+                min(value, 0) - offset,
+                i,
+                _gap_pp(value / 100),
+                va="center",
+                ha="right",
+                fontsize=8,
+                color=INK,
+            )
+
+
+def _draw_gap_bars_shaded(ax, rows: list[dict], xlim: tuple[float, float]) -> None:
+    labels = [row["label"] for row in rows]
+    values = [row["gap"] * 100 for row in rows]
+    prev_values = [row["gap_prev"] * 100 for row in rows]
+    colors = [_overview_bar_color(row) for row in rows]
+    y = list(range(len(rows)))
+    ax.barh(y, values, color=colors, height=0.72, zorder=2)
+    ax.barh(y, prev_values, color=colors, height=0.72, alpha=0.38, zorder=3)
+    ax.axvline(0, color=ALL_ITEMS, lw=1.1, zorder=4)
+    ax.set_yticks(y, labels)
+    ax.tick_params(axis="y", labelsize=8.5)
+    ax.invert_yaxis()
+    ax.set_xlim(*xlim)
+    ax.set_xlabel("Gap versus all households (percentage points)")
+    span = xlim[1] - xlim[0]
+    for i, (value, prev) in enumerate(zip(values, prev_values)):
+        side = _gap_label_side(value, prev)
+        offset = span * 0.014
+        current_text = _gap_pp(value / 100)
+        prev_text = f" ({_gap_pp(prev / 100)})"
+        if side == "right":
+            current = ax.text(
+                max(value, prev, 0) + offset,
+                i,
+                current_text,
+                va="center",
+                ha="left",
+                fontsize=8,
+                color=INK,
+                fontweight="bold",
+            )
+            ax.annotate(
+                prev_text,
+                xy=(1.0, 0.5),
+                xycoords=current,
+                va="center",
+                ha="left",
+                fontsize=8,
+                color=INK,
+                fontweight="normal",
+                annotation_clip=False,
+            )
+        else:
+            bracket = ax.text(
+                min(value, prev, 0) - offset,
+                i,
+                prev_text,
+                va="center",
+                ha="right",
+                fontsize=8,
+                color=INK,
+                fontweight="normal",
+            )
+            ax.annotate(
+                current_text,
+                xy=(0.0, 0.5),
+                xycoords=bracket,
+                va="center",
+                ha="right",
+                fontsize=8,
+                color=INK,
+                fontweight="bold",
+                annotation_clip=False,
+            )
+
+
+def overview_gap_bars_panels(
+    rows: list[dict],
+    dest: Path,
+    cpi_range: str,
+    latest_label: str,
+) -> None:
+    _style()
+    fig, axes = plt.subplots(2, 2, figsize=(13.8, 10.4))
+    baselines = [row for row in rows if row["kind"] in {"all_items", "all"}]
+    panels = [
+        ("inc_q", "Income quintile"),
+        ("cons_d", "Consumption decile"),
+        ("age_band", "Age of the reference person"),
+        ("tenure", "Tenure"),
+    ]
+    xlim = _gap_xlim([row["gap"] for row in rows], shaded=False)
+    for ax, (kind, title) in zip(axes.ravel(), panels):
+        part = baselines + [row for row in rows if row["kind"] == kind]
+        _draw_gap_bars(ax, part, xlim)
+        ax.set_title(title, loc="left", fontsize=11, fontweight="bold")
+    _finish(
+        fig,
+        dest,
+        title=f"Twelve-month gap versus all households, {latest_label}",
+        subtitle=(
+            "Each bar is that group’s rate minus all households. "
+            "All households is 0.00 pp. All-items CPI is all-items minus all households."
+        ),
+        cpi_range=cpi_range,
+        top=0.88,
+        left=0.16,
+        wspace=0.62,
+        hspace=0.38,
+    )
+
+
+def overview_gap_bars_panels_shaded(
+    rows: list[dict],
+    dest: Path,
+    cpi_range: str,
+    latest_label: str,
+    previous_label: str,
+) -> None:
+    _style()
+    fig, axes = plt.subplots(2, 2, figsize=(14.4, 10.4))
+    baselines = [row for row in rows if row["kind"] in {"all_items", "all"}]
+    panels = [
+        ("inc_q", "Income quintile"),
+        ("cons_d", "Consumption decile"),
+        ("age_band", "Age of the reference person"),
+        ("tenure", "Tenure"),
+    ]
+    values = [row["gap"] for row in rows] + [row["gap_prev"] for row in rows]
+    xlim = _gap_xlim(values, shaded=True)
+    for ax, (kind, title) in zip(axes.ravel(), panels):
+        part = baselines + [row for row in rows if row["kind"] == kind]
+        _draw_gap_bars_shaded(ax, part, xlim)
+        ax.set_title(title, loc="left", fontsize=11, fontweight="bold")
+    _finish(
+        fig,
+        dest,
+        title=f"Twelve-month gap versus all households, {latest_label}",
+        subtitle=(
+            f"Solid bars and bold figures are {latest_label}. "
+            f"The lighter shade and bracketed figures are {previous_label}."
+        ),
+        cpi_range=cpi_range,
+        top=0.86,
+        left=0.16,
+        wspace=0.62,
+        hspace=0.38,
+    )
+
+
 def province_view_chart(
     frame: pd.DataFrame,
     *,
