@@ -191,6 +191,7 @@ a { overflow-wrap: anywhere; }
   margin: 1rem 0 0.4rem;
 }
 html:not(.js) .chooser { display: none; }
+html:not(.js) .js-only { display: none; }
 .chooser label { font-weight: 700; }
 .chooser select {
   min-width: 16rem;
@@ -225,6 +226,33 @@ figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 0.5rem; }
   border: 1px solid var(--line);
   border-radius: 12px;
   margin: 0.8rem 0 1.2rem;
+}
+.table-fold {
+  margin: 0.8rem 0 1.2rem;
+}
+.table-fold summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem 0.95rem;
+  list-style: none;
+}
+.table-fold summary::-webkit-details-marker { display: none; }
+.table-fold summary::before {
+  content: "▸ ";
+  color: var(--accent);
+}
+.table-fold[open] summary {
+  border-radius: 12px 12px 0 0;
+}
+.table-fold[open] summary::before { content: "▾ "; }
+.table-fold .note { margin: 0.7rem 0 0; }
+.table-fold .table-wrap {
+  margin: 0.55rem 0 0;
+  border-radius: 0 0 12px 12px;
 }
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 th, td { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); text-align: right; }
@@ -282,6 +310,18 @@ th { background: #eef3f8; font-weight: 700; }
 }
 .site-footer p { max-width: none; margin: 0.45rem 0; }
 a { color: var(--accent); }
+.chart-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.4rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+.chart-toggle input {
+  width: 1.05rem;
+  height: 1.05rem;
+}
 noscript .js-only { display: none; }
 """
 
@@ -301,6 +341,23 @@ var jump = document.getElementById("breakdown-jump");
 if (jump) {
   jump.addEventListener("change", function () {
     if (jump.value) window.location.href = jump.value;
+  });
+}
+var shade = document.getElementById("shade-last-month");
+var panel = document.getElementById("overview-panel-chart");
+if (shade && panel) {
+  var image = panel.querySelector("img");
+  var caption = panel.querySelector("figcaption");
+  shade.addEventListener("change", function () {
+    if (shade.checked) {
+      image.src = "charts/overview-twelve-month-bars-panels-shaded.png";
+      image.alt = "Twelve-month inflation by breakdown, with last month shaded";
+      caption.textContent = panel.getAttribute("data-shaded-caption");
+    } else {
+      image.src = "charts/overview-twelve-month-bars-panels.png";
+      image.alt = "Twelve-month inflation by breakdown";
+      caption.textContent = panel.getAttribute("data-plain-caption");
+    }
   });
 }
 """
@@ -498,18 +555,43 @@ def _group_views(prefix: str, rows: list[dict], latest: str, all_charts: str) ->
     return chooser(prefix, "Group view", options) + "".join(views)
 
 
+def overview_rate_rows(ctx: dict) -> list[dict]:
+    hh = ctx["all_household"]
+    rows = [
+        {
+            "label": "All-items CPI",
+            "inflation": hh["all_items_inflation"],
+            "kind": "all_items",
+            "group": "all_items",
+        },
+        {
+            "label": "All households",
+            "inflation": hh["inflation"],
+            "kind": "all",
+            "group": "all",
+        },
+    ]
+    for kind, key in (
+        ("inc_q", "income_latest"),
+        ("cons_d", "cons_latest"),
+        ("age_band", "age_latest"),
+        ("tenure", "tenure_latest"),
+    ):
+        for row in ctx[key]:
+            rows.append(
+                {
+                    "label": row["label"],
+                    "inflation": row["inflation"],
+                    "kind": kind,
+                    "group": row["group"],
+                }
+            )
+    return rows
+
+
 def overview(ctx: dict) -> str:
     latest = ctx["latest_label"]
-    hh = ctx["all_household"]
-    rate_rows = [["All-items CPI", pct(hh["all_items_inflation"])]]
-    for rows in (
-        ctx["income_latest"],
-        ctx["cons_latest"],
-        ctx["age_latest"],
-        ctx["tenure_latest"],
-    ):
-        for row in rows:
-            rate_rows.append([row["label"], pct(row["inflation"])])
+    rate_rows = [[row["label"], pct(row["inflation"])] for row in overview_rate_rows(ctx)]
     return f"""
 <p class="kicker">Latest month · {escape(latest)}</p>
 <h1>Who faced higher inflation in Canada</h1>
@@ -522,8 +604,19 @@ def overview(ctx: dict) -> str:
   <a class="button secondary" href="data/canada_latest_month.csv">Latest-month table (CSV)</a>
 </div>
 <h2>Twelve-month inflation, {escape(latest)}</h2>
-<p class="note">The single-index row is all-items CPI.</p>
-{table(["Group", f"Twelve-month inflation, {latest}"], rate_rows)}
+<details class="table-fold">
+  <summary>Latest-month table</summary>
+  <p class="note">All-items CPI and all households are listed first.</p>
+  {table(["Group", f"Twelve-month inflation, {latest}"], rate_rows)}
+</details>
+<label class="chart-toggle js-only" for="shade-last-month">
+  <input type="checkbox" id="shade-last-month">
+  Show last month
+</label>
+<figure id="overview-panel-chart" data-plain-caption="Each panel repeats all-items CPI and all households." data-shaded-caption="Solid bars and bold figures are {escape(latest)}. The lighter shade and bracketed figures are {escape(ctx["previous_label"])}.">
+  <div class="chart-scroll"><img src="charts/overview-twelve-month-bars-panels.png" alt="Twelve-month inflation by breakdown"></div>
+  <figcaption>Each panel repeats all-items CPI and all households.</figcaption>
+</figure>
 {figure("charts/twelve-month-inflation-income-quintile.png", "Twelve-month inflation by income quintile", "Dashed line is all-items CPI.")}
 <h2>Choose a breakdown</h2>
 <div class="chooser">
@@ -549,7 +642,7 @@ def overview(ctx: dict) -> str:
   <a href="methods.html"><strong>Methods and caveats</strong>Design, limits, and attribution.</a>
   <a href="data.html"><strong>Data downloads</strong>Public aggregate extracts.</a>
 </div>
-<div class="caveat">Every household in a category uses the same official price change. Barcodes, unit prices, and product exit sit outside this index.</div>
+<div class="caveat">These pages and this work stem solely from the personal curiosity and views of the author and do not necessarily represent the views of the Bank of Canada or, frankly, anyone. Take them with an ocean's worth of salt.</div>
 """
 
 

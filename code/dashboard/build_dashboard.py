@@ -12,6 +12,7 @@ HTML into site/. It does not read folders outside the repository.
 from __future__ import annotations
 
 import csv
+import shutil
 import sys
 from pathlib import Path
 
@@ -34,11 +35,14 @@ from dashboard.charts import (
     group_view_chart,
     province_view_chart,
     provincial_all_household_gap,
+    overview_rate_bars_panels,
+    overview_rate_bars_panels_shaded,
+    overview_rate_bars_single,
     provincial_quintile_gap_bars,
     ranking_chart,
     twelve_month_groups,
 )
-from dashboard.pages import GROUP_SLUG, PROVINCE_SLUG, month_label, pct, pp, write_pages
+from dashboard.pages import GROUP_SLUG, PROVINCE_SLUG, month_label, overview_rate_rows, pct, pp, write_pages
 
 DISPLAY_GROUPINGS = ("all", "inc_q", "cons_d", "age_band", "tenure")
 LABELS = {
@@ -108,6 +112,38 @@ def _ordered(frame: pd.DataFrame, grouping: str) -> pd.DataFrame:
     part = frame.loc[frame["grouping"] == grouping].copy()
     part["ord"] = part["group"].map(order)
     return part.sort_values(["ord", "date"]).drop(columns=["ord"])
+
+
+def previous_month(frame: pd.DataFrame, latest: str) -> str:
+    dates = sorted({str(value) for value in frame["date"]})
+    earlier = [date for date in dates if date < latest]
+    if not earlier:
+        raise RuntimeError("No month before the latest month")
+    return earlier[-1]
+
+
+def overview_rates_with_previous(
+    rows: list[dict],
+    national: pd.DataFrame,
+    household: pd.DataFrame,
+    previous: str,
+) -> list[dict]:
+    hh = household.loc[household["date"] == previous].iloc[0]
+    prev_groups = {
+        (str(rec.grouping), str(rec.group)): float(rec.inflation)
+        for rec in national.loc[national["date"] == previous].itertuples(index=False)
+    }
+    shaded = []
+    for row in rows:
+        item = dict(row)
+        if row["kind"] == "all_items":
+            item["inflation_prev"] = float(hh["all_items_inflation"])
+        elif row["kind"] == "all":
+            item["inflation_prev"] = float(hh["inflation"])
+        else:
+            item["inflation_prev"] = prev_groups[(row["kind"], row["group"])]
+        shaded.append(item)
+    return shaded
 
 
 def _latest_rows(frame: pd.DataFrame, grouping: str, latest: str) -> list[dict]:
@@ -440,9 +476,41 @@ def draw_charts(
     peak_label: str,
     us_series: pd.DataFrame | None,
     us_ctx: dict,
+    overview_rates: list[dict],
+    overview_rates_shaded: list[dict],
+    previous_label: str,
 ) -> None:
     charts = site / "charts"
     charts.mkdir(parents=True, exist_ok=True)
+    options = site / "chart-options"
+    options.mkdir(parents=True, exist_ok=True)
+    overview_rate_bars_single(
+        overview_rates,
+        options / "overview-twelve-month-bars-single.png",
+        cpi_range,
+        latest_label,
+    )
+    overview_rate_bars_panels(
+        overview_rates,
+        options / "overview-twelve-month-bars-panels.png",
+        cpi_range,
+        latest_label,
+    )
+    shutil.copyfile(
+        options / "overview-twelve-month-bars-panels.png",
+        charts / "overview-twelve-month-bars-panels.png",
+    )
+    overview_rate_bars_panels_shaded(
+        overview_rates_shaded,
+        options / "overview-twelve-month-bars-panels-shaded.png",
+        cpi_range,
+        latest_label,
+        previous_label,
+    )
+    shutil.copyfile(
+        options / "overview-twelve-month-bars-panels-shaded.png",
+        charts / "overview-twelve-month-bars-panels-shaded.png",
+    )
     start_label = month_label(str(national["date"].min()))
     all_items = (
         national.loc[national["grouping"] == "all", ["date", "all_items_inflation"]]
@@ -607,22 +675,10 @@ def main() -> Path:
         us_extract,
         notes_extract(),
     )
-    draw_charts(
-        site,
-        national,
-        household,
-        provincial,
-        ranking,
-        cpi_range,
-        latest_label,
-        peak_label,
-        us_series,
-        us_ctx,
-    )
-
     hh_latest = household.loc[household["date"] == latest].iloc[0]
     ctx = {
         "latest_label": latest_label,
+        "previous_label": month_label(previous_month(national, latest)),
         "start_label": start_label,
         "peak_label": peak_label,
         "cpi_range": cpi_range,
@@ -643,6 +699,27 @@ def main() -> Path:
         "us": us_ctx,
         "download_rows": download_rows(),
     }
+    overview_rates = overview_rate_rows(ctx)
+    previous = previous_month(national, latest)
+    previous_label = month_label(previous)
+    overview_rates_shaded = overview_rates_with_previous(
+        overview_rates, national, household, previous
+    )
+    draw_charts(
+        site,
+        national,
+        household,
+        provincial,
+        ranking,
+        cpi_range,
+        latest_label,
+        peak_label,
+        us_series,
+        us_ctx,
+        overview_rates,
+        overview_rates_shaded,
+        previous_label,
+    )
     write_pages(site, ctx)
     print(site)
     return site
