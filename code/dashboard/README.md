@@ -23,8 +23,9 @@ fails, the Canada–US page says so and does not invent US figures.
 
 The overview four-panel chart is written to `site/charts/` from the same
 latest-month rows as the overview table. A monthly rebuild refreshes it.
-The shaded previous-month chart is written beside it. The overview toggle
-Show last month switches between the two charts.
+The shaded previous-month chart is written beside it. Gap charts subtract
+that month’s all-household rate from each bar. The overview toggles Show
+last month and Minus all households switch among the four charts.
 
 `site/` uses relative paths. Open `site/index.html`. Do not upload `data/raw/`
 or survey microdata.

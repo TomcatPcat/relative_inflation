@@ -35,6 +35,8 @@ from dashboard.charts import (
     group_view_chart,
     province_view_chart,
     provincial_all_household_gap,
+    overview_gap_bars_panels,
+    overview_gap_bars_panels_shaded,
     overview_rate_bars_panels,
     overview_rate_bars_panels_shaded,
     overview_rate_bars_single,
@@ -144,6 +146,20 @@ def overview_rates_with_previous(
             item["inflation_prev"] = prev_groups[(row["kind"], row["group"])]
         shaded.append(item)
     return shaded
+
+
+def overview_gap_rows(
+    rows: list[dict],
+    household_now: float,
+    household_prev: float,
+) -> list[dict]:
+    gaps = []
+    for row in rows:
+        item = dict(row)
+        item["gap"] = float(row["inflation"]) - household_now
+        item["gap_prev"] = float(row["inflation_prev"]) - household_prev
+        gaps.append(item)
+    return gaps
 
 
 def _latest_rows(frame: pd.DataFrame, grouping: str, latest: str) -> list[dict]:
@@ -478,6 +494,7 @@ def draw_charts(
     us_ctx: dict,
     overview_rates: list[dict],
     overview_rates_shaded: list[dict],
+    overview_gaps_shaded: list[dict],
     previous_label: str,
 ) -> None:
     charts = site / "charts"
@@ -510,6 +527,27 @@ def draw_charts(
     shutil.copyfile(
         options / "overview-twelve-month-bars-panels-shaded.png",
         charts / "overview-twelve-month-bars-panels-shaded.png",
+    )
+    overview_gap_bars_panels(
+        overview_gaps_shaded,
+        options / "overview-twelve-month-bars-panels-gap.png",
+        cpi_range,
+        latest_label,
+    )
+    shutil.copyfile(
+        options / "overview-twelve-month-bars-panels-gap.png",
+        charts / "overview-twelve-month-bars-panels-gap.png",
+    )
+    overview_gap_bars_panels_shaded(
+        overview_gaps_shaded,
+        options / "overview-twelve-month-bars-panels-gap-shaded.png",
+        cpi_range,
+        latest_label,
+        previous_label,
+    )
+    shutil.copyfile(
+        options / "overview-twelve-month-bars-panels-gap-shaded.png",
+        charts / "overview-twelve-month-bars-panels-gap-shaded.png",
     )
     start_label = month_label(str(national["date"].min()))
     all_items = (
@@ -705,6 +743,12 @@ def main() -> Path:
     overview_rates_shaded = overview_rates_with_previous(
         overview_rates, national, household, previous
     )
+    hh_previous = household.loc[household["date"] == previous].iloc[0]
+    overview_gaps_shaded = overview_gap_rows(
+        overview_rates_shaded,
+        float(hh_latest["inflation"]),
+        float(hh_previous["inflation"]),
+    )
     draw_charts(
         site,
         national,
@@ -718,6 +762,7 @@ def main() -> Path:
         us_ctx,
         overview_rates,
         overview_rates_shaded,
+        overview_gaps_shaded,
         previous_label,
     )
     write_pages(site, ctx)

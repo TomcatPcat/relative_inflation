@@ -39,7 +39,11 @@
   <input type="checkbox" id="shade-last-month">
   Show last month
 </label>
-<figure id="overview-panel-chart" data-plain-caption="Each panel repeats all-items CPI and all households." data-shaded-caption="Solid bars and bold figures are November 2026. The lighter shade and bracketed figures are October 2026.">
+<label class="chart-toggle js-only" for="minus-all-households">
+  <input type="checkbox" id="minus-all-households">
+  Minus all households
+</label>
+<figure id="overview-panel-chart" data-plain-caption="Each panel repeats all-items CPI and all households." data-shaded-caption="Solid bars and bold figures are November 2026. The lighter shade and bracketed figures are October 2026." data-gap-caption="Each bar is that group’s rate minus all households. All households is 0.00 pp. All-items CPI is all-items minus all households." data-gap-shaded-caption="Solid bars and bold figures are November 2026. The lighter shade and bracketed figures are October 2026. Each month uses that month’s all-household rate. All households is 0.00 pp. All-items CPI is all-items minus all households.">
   <div class="chart-scroll"><img src="charts/overview-twelve-month-bars-panels.png" alt="Twelve-month inflation by breakdown"></div>
   <figcaption>Each panel repeats all-items CPI and all households.</figcaption>
 </figure>
