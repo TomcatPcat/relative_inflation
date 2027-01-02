@@ -226,6 +226,33 @@ figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 0.5rem; }
   border-radius: 12px;
   margin: 0.8rem 0 1.2rem;
 }
+.table-fold {
+  margin: 0.8rem 0 1.2rem;
+}
+.table-fold summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem 0.95rem;
+  list-style: none;
+}
+.table-fold summary::-webkit-details-marker { display: none; }
+.table-fold summary::before {
+  content: "▸ ";
+  color: var(--accent);
+}
+.table-fold[open] summary {
+  border-radius: 12px 12px 0 0;
+}
+.table-fold[open] summary::before { content: "▾ "; }
+.table-fold .note { margin: 0.7rem 0 0; }
+.table-fold .table-wrap {
+  margin: 0.55rem 0 0;
+  border-radius: 0 0 12px 12px;
+}
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 th, td { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); text-align: right; }
 th:first-child, td:first-child { text-align: left; }
@@ -547,8 +574,11 @@ def overview(ctx: dict) -> str:
   <a class="button secondary" href="data/canada_latest_month.csv">Latest-month table (CSV)</a>
 </div>
 <h2>Twelve-month inflation, {escape(latest)}</h2>
-<p class="note">All-items CPI and all households are listed first.</p>
-{table(["Group", f"Twelve-month inflation, {latest}"], rate_rows)}
+<details class="table-fold">
+  <summary>Latest-month table</summary>
+  <p class="note">All-items CPI and all households are listed first.</p>
+  {table(["Group", f"Twelve-month inflation, {latest}"], rate_rows)}
+</details>
 {figure("charts/overview-twelve-month-bars-panels.png", "Twelve-month inflation by breakdown", "Each panel repeats all-items CPI and all households.")}
 {figure("charts/twelve-month-inflation-income-quintile.png", "Twelve-month inflation by income quintile", "Dashed line is all-items CPI.")}
 <h2>Choose a breakdown</h2>
